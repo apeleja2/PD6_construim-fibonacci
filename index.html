@@ -1,0 +1,3032 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Constructor Interactiu del Rectangle de Fibonacci</title>
+  <!-- Tipografia Inter per a una lectura clara i accessible -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-color: #f4f7f5;
+      --panel-bg: #ffffff;
+      --primary: #1b5e20;
+      --primary-hover: #2e7d32;
+      --secondary: #e8f5e9;
+      --accent: #d84315;
+      --compass-color: #c62828;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --border: #d1d5db;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Capçalera amb estètica PCMAT */
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+      color: white;
+      padding: 1rem 1.5rem 0 1.5rem;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      font-size: clamp(1.25rem, 2.5vw, 1.55rem);
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .pcmat-tag {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    /* Pestanyes de navegació */
+    .tabs-nav {
+      display: flex;
+      justify-content: center;
+      gap: 0.4rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: white;
+      border: none;
+      border-radius: 12px 12px 0 0;
+      padding: 0.7rem 1.1rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-color);
+      color: var(--primary);
+      box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1rem;
+      gap: 1rem;
+    }
+
+    .tab-content {
+      display: none;
+      flex-direction: column;
+      gap: 1rem;
+      flex: 1;
+    }
+
+    .tab-content.active {
+      display: flex;
+    }
+
+    /* Barra de controls principals */
+    .controls-bar {
+      background: var(--panel-bg);
+      padding: 0.85rem 1rem;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    button.ctrl-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 0.58rem 0.9rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    button.ctrl-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button.ctrl-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-action {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-action:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-reset {
+      background-color: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .btn-reset:hover:not(:disabled) {
+      background-color: #fecaca;
+    }
+
+    .btn-warn {
+      background-color: #fef3c7;
+      color: #b45309;
+    }
+
+    .btn-warn:hover:not(:disabled) {
+      background-color: #fde68a;
+    }
+
+    .btn-toggle {
+      background-color: #f3f4f6;
+      color: var(--text-main);
+      border: 2px solid var(--border) !important;
+    }
+
+    .btn-toggle:hover {
+      border-color: #9ca3af !important;
+    }
+
+    .btn-toggle.active {
+      background-color: var(--secondary);
+      border-color: var(--primary) !important;
+      color: var(--primary);
+    }
+
+    .btn-toggle.active-orange {
+      background-color: #fbe9e7;
+      border-color: var(--accent) !important;
+      color: var(--accent);
+    }
+
+    .btn-toggle.active-red {
+      background-color: #ffebee;
+      border-color: var(--compass-color) !important;
+      color: var(--compass-color);
+    }
+
+    /* Quadre explicatiu desplegable sobre l'arc */
+    .arc-formula-box {
+      display: none;
+      background: #fff8e1;
+      border-left: 4px solid var(--accent);
+      padding: 0.9rem 1.1rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: #374151;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .arc-formula-box.visible {
+      display: block;
+    }
+
+    .arc-formula-box strong {
+      color: var(--accent);
+    }
+
+    /* ==========================================
+       PESTANYA 1 (PRIMERA): TAULELL LLIURE
+       ========================================== */
+    .sandbox-workspace {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 1rem;
+      flex: 1;
+      min-height: 520px;
+    }
+
+    @media (max-width: 920px) {
+      .sandbox-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pieces-dock {
+      background: var(--panel-bg);
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .pieces-dock h2 {
+      font-size: 1.05rem;
+      color: var(--primary);
+      border-bottom: 2px solid var(--secondary);
+      padding-bottom: 0.4rem;
+    }
+
+    .dock-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .dock-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.55rem;
+      overflow-y: auto;
+      max-height: 465px;
+      padding-right: 0.2rem;
+    }
+
+    .dock-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      padding: 0.45rem;
+      border: 1.5px dashed var(--border);
+      border-radius: 10px;
+      background: #fafafa;
+      cursor: grab;
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+      user-select: none;
+    }
+
+    .dock-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+      border-color: var(--primary);
+    }
+
+    .dock-item:active {
+      cursor: grabbing;
+    }
+
+    .dock-preview {
+      border: 2px solid #1b5e20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.78rem;
+      color: #111827;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dock-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .board-wrapper {
+      background: var(--panel-bg);
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      position: relative;
+    }
+
+    /* Graella de 36x23 cel·les de 22px (792px x 506px) perquè hi càpiga el rectangle de 34x21 */
+    #grid-board {
+      position: relative;
+      width: 792px;
+      height: 506px;
+      background-color: #ffffff;
+      background-image: 
+        linear-gradient(to right, #e5e7eb 1px, transparent 1px),
+        linear-gradient(to bottom, #e5e7eb 1px, transparent 1px);
+      background-size: 22px 22px;
+      border: 2px solid #9ca3af;
+      border-radius: 6px;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.03);
+      touch-action: none;
+      flex-shrink: 0;
+    }
+
+    .placed-square {
+      position: absolute;
+      border: 1.5px solid #1b5e20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #111827;
+      cursor: grab;
+      user-select: none;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+      transition: box-shadow 0.1s, outline 0.1s;
+      text-align: center;
+      line-height: 1.05;
+      overflow: hidden;
+      padding: 1px;
+    }
+
+    .placed-square.selected {
+      outline: 3px solid #d84315;
+      outline-offset: -2px;
+      z-index: 60 !important;
+    }
+
+    .placed-square:hover {
+      z-index: 50 !important;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .placed-square.dragging {
+      opacity: 0.85;
+      cursor: grabbing;
+      z-index: 100 !important;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .placed-square span {
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    .placed-square .sq-area-lbl {
+      color: #1b5e20;
+      font-size: 0.82em;
+    }
+
+    /* Capa SVG sobreposada al Taulell Lliure per als arcs i pistes del compàs */
+    .board-arc-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .board-arc-svg * {
+      pointer-events: none;
+    }
+
+    /* ==========================================
+       PESTANYA 2 (SEGONA): CONSTRUCCIÓ GUIADA
+       ========================================== */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 415px;
+      gap: 1rem;
+      flex: 1;
+      min-height: 460px;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-container {
+      background: var(--panel-bg);
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      min-height: 420px;
+      padding: 1rem;
+      background-image: 
+        linear-gradient(to right, rgba(27, 94, 32, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(27, 94, 32, 0.035) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    svg#fib-svg {
+      width: 100%;
+      height: 100%;
+      max-height: 560px;
+      user-select: none;
+    }
+
+    .info-panel {
+      background: var(--panel-bg);
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .info-panel h2 {
+      font-size: 1.05rem;
+      color: var(--primary);
+      border-bottom: 2px solid var(--secondary);
+      padding-bottom: 0.4rem;
+    }
+
+    .summary-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+
+    .card {
+      background: var(--secondary);
+      padding: 0.55rem;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .card.orange-card {
+      background: #fbe9e7;
+    }
+
+    .card.orange-card .label {
+      color: var(--accent);
+    }
+
+    .card .label {
+      font-size: 0.72rem;
+      color: var(--primary);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .card .value {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 0.15rem;
+    }
+
+    .table-wrapper {
+      overflow-y: auto;
+      max-height: 315px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      text-align: center;
+    }
+
+    th {
+      background: #f9fafb;
+      position: sticky;
+      top: 0;
+      padding: 0.45rem 0.2rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    td {
+      padding: 0.4rem 0.2rem;
+      border-bottom: 1px solid #f3f4f6;
+    }
+
+    .color-dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      vertical-align: middle;
+    }
+
+    /* ==========================================
+       PESTANYA 3: PROPORCIÓ I SECCIÓ ÀURIA (PHI)
+       ========================================== */
+    .phi-layout {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    @media (max-width: 1120px) {
+      .phi-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .phi-card {
+      background: var(--panel-bg);
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .phi-card h2 {
+      font-size: 1.12rem;
+      color: var(--primary);
+      border-bottom: 2px solid var(--secondary);
+      padding-bottom: 0.45rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .kid-story {
+      background: #f0fdf4;
+      border-left: 4px solid var(--primary);
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #1f2937;
+    }
+
+    .gold-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: white;
+      font-weight: 800;
+      padding: 0.15rem 0.55rem;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    .ratio-slider-box {
+      background: #fffbeb;
+      border: 1.5px solid #fde68a;
+      border-radius: 12px;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .ratio-slider-box input[type="range"] {
+      width: 100%;
+      accent-color: #d97706;
+      cursor: pointer;
+    }
+
+    .ratio-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      text-align: center;
+    }
+
+    .ratio-pill {
+      background: white;
+      border: 1px solid #fcd34d;
+      border-radius: 10px;
+      padding: 0.5rem;
+    }
+
+    .ratio-pill .p-lbl {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #92400e;
+      text-transform: uppercase;
+    }
+
+    .ratio-pill .p-val {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #111827;
+      margin-top: 0.15rem;
+    }
+
+    .section-lab-box {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .feedback-banner {
+      padding: 0.7rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: center;
+      background: #e2e8f0;
+      color: #334155;
+      transition: all 0.2s ease;
+    }
+
+    .feedback-banner.success {
+      background: #dcfce7;
+      color: #166534;
+      border: 1.5px solid #86efac;
+    }
+
+    .feedback-banner.close {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1.5px solid #fde68a;
+    }
+
+    /* ==========================================
+       PESTANYA 4: REPTES INTERACTIUS
+       ========================================== */
+    .challenges-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    @media (max-width: 920px) {
+      .challenges-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .challenge-card {
+      background: var(--panel-bg);
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.85rem;
+      border-top: 5px solid var(--primary);
+    }
+
+    .challenge-card.ch-gold {
+      border-top-color: #d97706;
+    }
+
+    .challenge-card.ch-orange {
+      border-top-color: var(--accent);
+    }
+
+    .challenge-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .challenge-lvl {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--secondary);
+      color: var(--primary);
+    }
+
+    .challenge-card h3 {
+      font-size: 1.05rem;
+      color: var(--text-main);
+    }
+
+    .challenge-card p {
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: #4b5563;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .quiz-opt-btn {
+      background: #f9fafb;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .quiz-opt-btn:hover {
+      border-color: var(--primary);
+      background: #f0fdf4;
+    }
+
+    .quiz-opt-btn.correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #166534;
+    }
+
+    .quiz-opt-btn.wrong {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #991b1b;
+    }
+
+    /* ==========================================
+       PESTANYA 5: NATURA, ART I COS HUMÀ
+       ========================================== */
+    .gallery-controls {
+      background: var(--panel-bg);
+      padding: 0.85rem 1rem;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 920px) {
+      .gallery-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .gallery-menu {
+      background: var(--panel-bg);
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .gallery-cat {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-top: 0.4rem;
+      letter-spacing: 0.04em;
+    }
+
+    .gallery-item-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.6rem 0.75rem;
+      border: 1.5px solid transparent;
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+
+    .gallery-item-btn:hover {
+      background: var(--secondary);
+    }
+
+    .gallery-item-btn.active {
+      background: var(--secondary);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .gallery-viewer {
+      background: var(--panel-bg);
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .viewer-stage {
+      position: relative;
+      width: 100%;
+      max-width: 680px;
+      aspect-ratio: 16 / 10;
+      margin: 0 auto;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: #0f172a;
+    }
+
+    .viewer-stage svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .viewer-desc {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 0.9rem 1.1rem;
+      border-radius: 10px;
+      font-size: 0.93rem;
+      line-height: 1.55;
+    }
+
+    /* Peu de pàgina discret amb la signatura sol·licitada */
+    footer {
+      text-align: center;
+      padding: 0.85rem 1rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: #ebefec;
+      border-top: 1px solid #dce3de;
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <h1>🌀 Constructor del Rectangle de Fibonacci</h1>
+      <span class="pcmat-tag">PCMAT · PD6</span>
+    </div>
+    <nav class="tabs-nav" role="tablist">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="tab-board">🧩 Taulell Lliure</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-auto">📐 Construcció Guiada</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-phi">✨ Proporció i Secció Àuria</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-nature">🌿 Natura, Art i Cos</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ==========================================
+         PESTANYA 1 (PRIMERA): TAULELL LLIURE
+         ========================================== -->
+    <section id="tab-board" class="tab-content active" role="tabpanel">
+      <div class="controls-bar">
+        <div class="btn-group">
+          <button id="board-toggle-side" class="ctrl-btn btn-toggle" aria-pressed="false">
+            📏 Costat (c)
+          </button>
+          <button id="board-toggle-area" class="ctrl-btn btn-toggle" aria-pressed="false">
+            ⬛ Àrea (A)
+          </button>
+          <button id="board-draw-arc" class="ctrl-btn btn-toggle" disabled title="Selecciona un quadrat del taulell per dibuixar-hi l'arc">
+            🌀 Dibuixa arc
+          </button>
+          <button id="board-rotate-sq" class="ctrl-btn btn-toggle" disabled title="Gira l'arc del quadrat seleccionat 90° (o prem R)">
+            🔄 Gira 90°
+          </button>
+          <button id="board-toggle-compass" class="ctrl-btn btn-toggle" aria-pressed="false" title="Mostra el vèrtex on punxar el compàs i els radis">
+            📍 Centre compàs
+          </button>
+          <button id="board-delete-selected" class="ctrl-btn btn-warn" disabled title="Esborra la peça seleccionada (o prem Supr)">
+            🗑️ Esborra peça
+          </button>
+          <button id="board-clear" class="ctrl-btn btn-reset">
+            🧹 Buida taulell
+          </button>
+        </div>
+
+        <div class="btn-group" style="font-size: 0.88rem; color: var(--text-muted);">
+          <span>Peces: <strong id="board-count" style="color: var(--primary);">0</strong></span>
+          <span>·</span>
+          <span>Arcs: <strong id="board-arc-count" style="color: var(--accent);">0</strong></span>
+          <span>·</span>
+          <span>Àrea: <strong id="board-total-area" style="color: var(--primary);">?</strong></span>
+        </div>
+      </div>
+
+      <div class="sandbox-workspace">
+        <aside class="pieces-dock">
+          <h2>📦 Peces de Fibonacci</h2>
+          <p class="dock-hint">
+            Arrossega (o fes clic) per posar peces. Selecciona un quadrat del taulell per <strong>dibuixar-hi l'arc</strong>, <strong>girar-lo 90°</strong> o esborrar-lo.
+          </p>
+          <div class="dock-list" id="dock-list"></div>
+        </aside>
+
+        <div class="board-wrapper">
+          <div id="grid-board" aria-label="Taulell quadriculat per construir el rectangle de Fibonacci"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         PESTANYA 2 (SEGONA): CONSTRUCCIÓ GUIADA
+         ========================================== -->
+    <section id="tab-auto" class="tab-content" role="tabpanel">
+      <div class="controls-bar">
+        <div class="btn-group">
+          <button id="btn-add" class="ctrl-btn btn-action">
+            <span>➕</span> Afegeix quadrat
+          </button>
+          <button id="btn-remove" class="ctrl-btn btn-action" disabled>
+            <span>➖</span> Treu quadrat
+          </button>
+          <button id="btn-reset" class="ctrl-btn btn-reset">
+            <span>🔄</span> Reinicia
+          </button>
+        </div>
+
+        <div class="btn-group">
+          <button id="toggle-side" class="ctrl-btn btn-toggle" aria-pressed="false">
+            📏 Costat (c)
+          </button>
+          <button id="toggle-area" class="ctrl-btn btn-toggle" aria-pressed="false">
+            ⬛ Àrea (A)
+          </button>
+          <button id="btn-arc-next" class="ctrl-btn btn-toggle" title="Dibuixa l'arc d'un quadrat més">
+            ✏️ +1 Arc
+          </button>
+          <button id="btn-arc-prev" class="ctrl-btn btn-toggle" disabled title="Esborra l'últim arc dibuixat">
+            ↩️ -1 Arc
+          </button>
+          <button id="toggle-arc" class="ctrl-btn btn-toggle" aria-pressed="false" title="Mostra o amaga tota l'espiral sencera">
+            🌀 Espiral sencera
+          </button>
+          <button id="toggle-compass" class="ctrl-btn btn-toggle" aria-pressed="false" title="Mostra els punts on s'ha de punxar el compàs i els radis">
+            📍 Centre compàs
+          </button>
+          <button id="toggle-help-arc" class="ctrl-btn btn-toggle" aria-expanded="false">
+            💡 Com es calcula l'arc?
+          </button>
+        </div>
+      </div>
+
+      <div id="arc-formula-box" class="arc-formula-box">
+        <strong>📐 Com dibuixem i calculem cada tram de l'espiral?</strong><br>
+        1. <strong>On punxem el compàs?</strong> Mira els <strong>punts vermells</strong>: punxem al vèrtex interior del quadrat (on s'ajunten els dos radis discontinus) i obrim el compàs fins al costat del quadrat (<strong>radi = c</strong>).<br>
+        2. <strong>Com calculem la longitud de l'arc (L)?</strong> Cada arc és exactament <strong>un quart de circumferència (1/4)</strong>. Com que una circumferència sencera mesura <strong>2 · π · r</strong>, un quart mesura: <strong>L = (2 · π · c) ÷ 4 = (π · c) ÷ 2 ≈ 1,57 × c</strong>.
+      </div>
+
+      <div class="workspace">
+        <div class="canvas-container">
+          <svg id="fib-svg" viewBox="-2 -2 5 5" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+
+        <aside class="info-panel">
+          <h2>📊 Registre de dades</h2>
+          
+          <div class="summary-cards">
+            <div class="card">
+              <div class="label">Quadrats · Mides</div>
+              <div class="value" id="stat-rect-dim">1 (?×?)</div>
+            </div>
+            <div class="card">
+              <div class="label">Àrea Total</div>
+              <div class="value" id="stat-total-area">?</div>
+            </div>
+            <div class="card orange-card" style="grid-column: span 2;">
+              <div class="label">Longitud Espiral (L)</div>
+              <div class="value" id="stat-total-arc">?</div>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Costat</th>
+                  <th>Àrea</th>
+                  <th>Suma Àrees</th>
+                  <th>Arc (L)</th>
+                </tr>
+              </thead>
+              <tbody id="data-table-body"></tbody>
+            </table>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         PESTANYA 3: PROPORCIÓ I SECCIÓ ÀURIA (PHI)
+         ========================================== -->
+    <section id="tab-phi" class="tab-content" role="tabpanel">
+      <div class="phi-layout">
+        <!-- BLOC ESQUERRE: DEL RECTANGLE DE FIBONACCI AL RECTANGLE D'OR -->
+        <div class="phi-card">
+          <h2>✨ 1. El Secret del Rectangle d'Or (1,618)</h2>
+          <div class="kid-story">
+            Quan enganxes quadrats de Fibonacci, cada vegada es forma un <strong>rectangle més gran</strong>. Si divideixes el seu <strong>costat llarg</strong> entre el <strong>costat curt</strong>, passa una cosa màgica: el resultat s'apropa sempre al mateix nombre, <strong>1,618...</strong> (anomenat <strong>Nombre d'Or</strong> o <strong>Φ</strong>)!
+          </div>
+
+          <div class="ratio-slider-box">
+            <label for="phi-step-slider" style="font-weight:700; font-size:0.9rem; color:#92400e;">
+              🎚️ Mou el control per fer créixer el rectangle:
+            </label>
+            <input type="range" id="phi-step-slider" min="1" max="8" value="5">
+
+            <div class="ratio-pills">
+              <div class="ratio-pill">
+                <div class="p-lbl">Mides del rectangle</div>
+                <div class="p-val" id="phi-rect-size">8 × 5</div>
+              </div>
+              <div class="ratio-pill">
+                <div class="p-lbl">Llarg ÷ Curt</div>
+                <div class="p-val" id="phi-rect-div">1,600</div>
+              </div>
+              <div class="ratio-pill" style="background:#fef3c7;">
+                <div class="p-lbl">Objectiu d'Or (Φ)</div>
+                <div class="p-val" id="phi-rect-diff" style="color:#b45309;">1,618 ✨</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:12px; padding:0.8rem; text-align:center;">
+            <svg id="phi-rect-svg" viewBox="0 0 360 215" style="width:100%; max-height:210px;"></svg>
+          </div>
+        </div>
+
+        <!-- BLOC DRET: LA SECCIÓ ÀURIA (LA REGLA DEL TRESOR) -->
+        <div class="phi-card">
+          <h2>✂️ 2. Practica la Secció Àuria</h2>
+          <div class="kid-story" style="background:#fffbeb; border-left-color:#d97706;">
+            Imagina que tens una <strong>barra d'or de 100 cm</strong> i l'has de tallar en dos trossos (un de <strong>gran</strong> i un de <strong>petit</strong>). El tall perfecte (la <strong>Secció Àuria</strong>) s'aconsegueix quan la barra sencera és <strong>1,62 vegades</strong> el tros gran, i el tros gran també és <strong>1,62 vegades</strong> el petit!
+          </div>
+
+          <div class="section-lab-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+              <label for="golden-cut-slider" style="font-weight:700; font-size:0.9rem;">
+                ✂️ Arrossega les tisores per tallar la barra:
+              </label>
+              <button id="btn-snap-golden" class="ctrl-btn btn-warn" style="padding:0.35rem 0.65rem; font-size:0.8rem;">
+                ✨ Tall màgic
+              </button>
+            </div>
+
+            <input type="range" id="golden-cut-slider" min="20" max="85" step="0.2" value="50" style="width:100%; accent-color:#d84315; cursor:pointer;">
+
+            <svg id="golden-cut-svg" viewBox="0 0 400 105" style="width:100%; height:105px;"></svg>
+
+            <div class="ratio-pills" style="grid-template-columns: 1fr 1fr;">
+              <div class="ratio-pill" style="border-color:#cbd5e1;">
+                <div class="p-lbl" style="color:#475569;">Barra sencera ÷ Tros gran</div>
+                <div class="p-val" id="cut-ratio-1">2,00 vegades</div>
+              </div>
+              <div class="ratio-pill" style="border-color:#cbd5e1;">
+                <div class="p-lbl" style="color:#475569;">Tros gran ÷ Tros petit</div>
+                <div class="p-val" id="cut-ratio-2">1,00 vegades</div>
+              </div>
+            </div>
+
+            <div id="golden-cut-feedback" class="feedback-banner">
+              Mou les tisores fins que els dos números siguin iguals (1,62)!
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOC DRET: L'ANGLE D'OR (137,5°) -->
+        <div class="phi-card">
+          <h2>🌻 3. L'Angle Màgic de les Plantes (137,5°)</h2>
+          <div class="kid-story" style="background:#f0fdf4; border-left-color:#15803d;">
+            I si fem la <strong>Secció Àuria</strong> amb una volta sencera (<strong>360°</strong>)? Si dividim 360° en dos trossos auris, el tros gran fa <strong>222,5°</strong> i el petit fa <strong>137,5°</strong>! Aquest és l'<strong>Angle d'Or</strong> que fan servir les plantes per fer créixer fulles i pipes sense fer-se ombra!
+          </div>
+
+          <div class="section-lab-box" style="background:#f8fafc;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;">
+              <span style="font-weight:700; font-size:0.88rem; color:#166534;">
+                🌱 Afegeix fulles girant 137,5°:
+              </span>
+              <div style="display:flex; gap:0.35rem;">
+                <button id="btn-add-leaf" class="ctrl-btn btn-action" style="padding:0.35rem 0.65rem; font-size:0.8rem;">
+                  ➕ +1 Fulla
+                </button>
+                <button id="btn-reset-leaf" class="ctrl-btn btn-reset" style="padding:0.35rem 0.55rem; font-size:0.8rem;">
+                  🔄
+                </button>
+              </div>
+            </div>
+
+            <svg id="golden-angle-svg" viewBox="0 0 340 190" style="width:100%; height:190px;"></svg>
+
+            <div class="ratio-pills" style="grid-template-columns: 1fr 1fr;">
+              <div class="ratio-pill" style="border-color:#fde68a; background:#fffbeb;">
+                <div class="p-lbl" style="color:#92400e;">Tros gran (222,5°)</div>
+                <div class="p-val" style="font-size:0.95rem;">360° ÷ 1,618</div>
+              </div>
+              <div class="ratio-pill" style="border-color:#86efac; background:#dcfce7;">
+                <div class="p-lbl" style="color:#166534;">Angle d'Or (137,5°)</div>
+                <div class="p-val" style="font-size:0.95rem; color:#15803d;">360° − 222,5°</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         PESTANYA 4: NATURA, ART I EL NOSTRE COS
+         ========================================== -->
+    <section id="tab-nature" class="tab-content" role="tabpanel">
+      <div class="gallery-controls">
+        <div style="font-size:0.9rem; color:var(--text-main);">
+          <strong>🔎 Explorador Visual:</strong> Tria un exemple i activa o amaga la guia matemàtica per veure com hi encaixa exactament!
+        </div>
+        <div class="btn-group">
+          <button id="gal-toggle-overlay" class="ctrl-btn btn-toggle active-orange" aria-pressed="true">
+            🌀 Mostra / Amaga guia matemàtica
+          </button>
+        </div>
+      </div>
+
+      <div class="gallery-grid">
+        <aside class="gallery-menu">
+          <div class="gallery-cat">🌿 A la Natura (Tasca 5 PD6)</div>
+          <button class="gallery-item-btn active" data-item="nautilus">🐚 Closca de Nàutil</button>
+          <button class="gallery-item-btn" data-item="sunflower">🌻 Llavors del Gira-sol</button>
+          <button class="gallery-item-btn" data-item="pinecone">🌲 Escates d'una Pinya</button>
+          <button class="gallery-item-btn" data-item="galaxy">🌌 Galàxia Espiral</button>
+
+          <div class="gallery-cat">🏛️ Art i Arquitectura</div>
+          <button class="gallery-item-btn" data-item="parthenon">🏛️ El Partenó d'Atenes</button>
+          <button class="gallery-item-btn" data-item="wave">🌊 La Gran Ona (Hokusai)</button>
+          <button class="gallery-item-btn" data-item="eiffel">🗼 La Torre Eiffel</button>
+
+          <div class="gallery-cat">🧍 El Nostre Cos</div>
+          <button class="gallery-item-btn" data-item="ear">👂 L'orella humana</button>
+          <button class="gallery-item-btn" data-item="hand">✋ Els ossos de la mà</button>
+        </aside>
+
+        <div class="gallery-viewer">
+          <div class="viewer-stage" id="viewer-stage"></div>
+          <div class="viewer-desc" id="viewer-desc"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Creat amb IA per Aurora Pelejà - Mentoria PCMAT
+  </footer>
+
+  <script>
+    // ==========================================
+    // NAVEGACIÓ PER PESTANYES
+    // ==========================================
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        tabContents.forEach(c => c.classList.remove('active'));
+        
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+        playTone(480, 0.06);
+      });
+    });
+
+    // ==========================================
+    // AUDIO FEEDBACK SENZILL (Web Audio API)
+    // ==========================================
+    let audioCtx = null;
+
+    function playTone(freq = 440, duration = 0.08) {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    // ==========================================
+    // LÒGICA PESTANYA 1: TAULELL LLIURE (FINS AL 21)
+    // ==========================================
+    const CELL_PX = 22; // Mida d'1 unitat de la graella en píxels
+    const COLS = 36;    // Amplada suficient per encaixar fins al 21 + 13 = 34
+    const ROWS = 23;    // Alçada suficient per al 21
+
+    const DOCK_PIECES = [
+      { id: 'f1a', size: 1,  color: '#a5d6a7' },
+      { id: 'f1b', size: 1,  color: '#81c784' },
+      { id: 'f2',  size: 2,  color: '#fff59d' },
+      { id: 'f3',  size: 3,  color: '#ffcc80' },
+      { id: 'f5',  size: 5,  color: '#ffab91' },
+      { id: 'f8',  size: 8,  color: '#ce93d8' },
+      { id: 'f13', size: 13, color: '#90caf9' },
+      { id: 'f21', size: 21, color: '#80deea' }
+    ];
+
+    let boardState = {
+      showSide: false,
+      showArea: false,
+      showCompass: false,
+      selectedUid: null,
+      placed: [] // { uid, size, color, gx, gy, arcDir: null | 0 | 1 | 2 | 3 }
+    };
+
+    const dockList = document.getElementById('dock-list');
+    const gridBoard = document.getElementById('grid-board');
+    const boardDeleteSelectedBtn = document.getElementById('board-delete-selected');
+    const boardClearBtn = document.getElementById('board-clear');
+    const boardToggleSide = document.getElementById('board-toggle-side');
+    const boardToggleArea = document.getElementById('board-toggle-area');
+    const boardDrawArcBtn = document.getElementById('board-draw-arc');
+    const boardRotateSqBtn = document.getElementById('board-rotate-sq');
+    const boardToggleCompass = document.getElementById('board-toggle-compass');
+    const boardCountEl = document.getElementById('board-count');
+    const boardTotalAreaEl = document.getElementById('board-total-area');
+    const boardArcCountEl = document.getElementById('board-arc-count');
+
+    function renderDock() {
+      dockList.innerHTML = '';
+      DOCK_PIECES.forEach(piece => {
+        const item = document.createElement('div');
+        item.className = 'dock-item';
+        item.draggable = true;
+        item.dataset.size = piece.size;
+        item.dataset.color = piece.color;
+
+        // Previsualització proporcional però continguda a la safata
+        const previewPx = Math.max(22, Math.min(piece.size * 4.5, 64));
+        const preview = document.createElement('div');
+        preview.className = 'dock-preview';
+        preview.style.width = `${previewPx}px`;
+        preview.style.height = `${previewPx}px`;
+        preview.style.backgroundColor = piece.color;
+        
+        if (boardState.showSide) {
+          preview.textContent = piece.size;
+        }
+
+        const badge = document.createElement('span');
+        badge.className = 'dock-badge';
+        const infoParts = [];
+        if (boardState.showSide) infoParts.push(`c=${piece.size}`);
+        if (boardState.showArea) infoParts.push(`A=${piece.size * piece.size}`);
+        
+        badge.textContent = infoParts.length > 0 ? infoParts.join(' · ') : 'Quadrat';
+
+        item.appendChild(preview);
+        item.appendChild(badge);
+
+        item.addEventListener('dragstart', (e) => {
+          e.dataTransfer.setData('text/plain', JSON.stringify({
+            source: 'dock',
+            size: piece.size,
+            color: piece.color
+          }));
+        });
+
+        item.addEventListener('click', () => {
+          const gx = Math.max(0, Math.floor((COLS - piece.size) / 2));
+          const gy = Math.max(0, Math.floor((ROWS - piece.size) / 2));
+          addPieceToBoard(piece.size, piece.color, gx, gy);
+          playTone(420);
+        });
+
+        dockList.appendChild(item);
+      });
+    }
+
+    // Desseleccionar en clicar al fons buit de la graella
+    gridBoard.addEventListener('pointerdown', (e) => {
+      if (e.target === gridBoard) {
+        boardState.selectedUid = null;
+        renderBoard();
+      }
+    });
+
+    gridBoard.addEventListener('dragover', (e) => {
+      e.preventDefault();
+    });
+
+    gridBoard.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const rawData = e.dataTransfer.getData('text/plain');
+      if (!rawData) return;
+
+      const data = JSON.parse(rawData);
+      const rect = gridBoard.getBoundingClientRect();
+      const dropX = e.clientX - rect.left;
+      const dropY = e.clientY - rect.top;
+
+      if (data.source === 'dock') {
+        let gx = Math.round((dropX - (data.size * CELL_PX) / 2) / CELL_PX);
+        let gy = Math.round((dropY - (data.size * CELL_PX) / 2) / CELL_PX);
+        gx = Math.max(0, Math.min(COLS - data.size, gx));
+        gy = Math.max(0, Math.min(ROWS - data.size, gy));
+        addPieceToBoard(data.size, data.color, gx, gy);
+        playTone(440);
+      }
+    });
+
+    function addPieceToBoard(size, color, gx, gy) {
+      const uid = 'sq_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
+      boardState.placed.push({ uid, size, color, gx, gy, arcDir: null });
+      boardState.selectedUid = uid;
+      renderBoard();
+    }
+
+    // Calcula la geometria de l'arc dins d'una peça del taulell lliure segons l'orientació (0..3)
+    function getBoardArcGeometry(pxSize, dir) {
+      const s = pxSize;
+      if (dir === 0) {
+        // Centre a dalt-dreta (s, 0), arc de dalt-esquerra (0,0) a baix-dreta (s,s)
+        return { path: `M 0 0 A ${s} ${s} 0 0 0 ${s} ${s}`, cx: s, cy: 0, p1: { x: 0, y: 0 }, p2: { x: s, y: s } };
+      }
+      if (dir === 1) {
+        // Centre a dalt-esquerra (0, 0), arc de baix-esquerra (0,s) a dalt-dreta (s,0)
+        return { path: `M 0 ${s} A ${s} ${s} 0 0 0 ${s} 0`, cx: 0, cy: 0, p1: { x: 0, y: s }, p2: { x: s, y: 0 } };
+      }
+      if (dir === 2) {
+        // Centre a baix-esquerra (0, s), arc de baix-dreta (s,s) a dalt-esquerra (0,0)
+        return { path: `M ${s} ${s} A ${s} ${s} 0 0 0 0 0`, cx: 0, cy: s, p1: { x: s, y: s }, p2: { x: 0, y: 0 } };
+      }
+      // dir === 3: Centre a baix-dreta (s, s), arc de dalt-dreta (s,0) a baix-esquerra (0,s)
+      return { path: `M ${s} 0 A ${s} ${s} 0 0 0 0 ${s}`, cx: s, cy: s, p1: { x: s, y: 0 }, p2: { x: 0, y: s } };
+    }
+
+    function renderBoard() {
+      gridBoard.innerHTML = '';
+      let totalArea = 0;
+      let arcCount = 0;
+
+      boardState.placed.forEach((sq, idx) => {
+        totalArea += sq.size * sq.size;
+        if (sq.arcDir !== null && sq.arcDir !== undefined) {
+          arcCount++;
+        }
+
+        const pxSize = sq.size * CELL_PX;
+        const el = document.createElement('div');
+        el.className = 'placed-square' +
+          (boardState.selectedUid === sq.uid ? ' selected' : '');
+        
+        el.style.width = `${pxSize}px`;
+        el.style.height = `${pxSize}px`;
+        el.style.left = `${sq.gx * CELL_PX}px`;
+        el.style.top = `${sq.gy * CELL_PX}px`;
+        el.style.backgroundColor = sq.color;
+        el.style.zIndex = idx + 1;
+
+        // Càlcul estricte de la mida de font perquè MAI sobresurti del quadrat
+        const activeLines = [boardState.showSide, boardState.showArea].filter(Boolean).length;
+        let fontSize = 12;
+        if (sq.size === 1) {
+          fontSize = activeLines > 1 ? 7 : 10.5;
+        } else if (sq.size === 2) {
+          fontSize = activeLines === 2 ? 10.5 : 14;
+        } else {
+          const divisor = activeLines === 2 ? 4.2 : 3.1;
+          fontSize = Math.max(9, Math.min(pxSize / divisor, 26));
+        }
+        el.style.fontSize = `${fontSize}px`;
+
+        let htmlContent = '';
+        if (sq.size === 1 && activeLines > 1) {
+          if (boardState.showSide) htmlContent += `<span>${sq.size}</span>`;
+          if (boardState.showArea) htmlContent += `<span class="sq-area-lbl">A:${sq.size * sq.size}</span>`;
+        } else {
+          if (boardState.showSide) htmlContent += `<span>${sq.size}</span>`;
+          if (boardState.showArea) htmlContent += `<span class="sq-area-lbl">A=${sq.size * sq.size}</span>`;
+        }
+        el.innerHTML = htmlContent;
+
+        // Si aquest quadrat té un arc assignat, dibuixem l'arc i (opcionalment) la pista del compàs
+        if (sq.arcDir !== null && sq.arcDir !== undefined) {
+          const arcGeo = getBoardArcGeometry(pxSize, sq.arcDir);
+          const svgOverlay = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svgOverlay.setAttribute('class', 'board-arc-svg');
+          svgOverlay.setAttribute('viewBox', `0 0 ${pxSize} ${pxSize}`);
+
+          if (boardState.showCompass) {
+            [arcGeo.p1, arcGeo.p2].forEach(pt => {
+              const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+              line.setAttribute('x1', arcGeo.cx);
+              line.setAttribute('y1', arcGeo.cy);
+              line.setAttribute('x2', pt.x);
+              line.setAttribute('y2', pt.y);
+              line.setAttribute('stroke', '#c62828');
+              line.setAttribute('stroke-width', '1.5');
+              line.setAttribute('stroke-dasharray', '3,2');
+              svgOverlay.appendChild(line);
+            });
+          }
+
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', arcGeo.path);
+          path.setAttribute('fill', 'none');
+          path.setAttribute('stroke', '#d84315');
+          path.setAttribute('stroke-width', Math.max(2.2, Math.min(pxSize * 0.04, 4.5)));
+          path.setAttribute('stroke-linecap', 'round');
+          svgOverlay.appendChild(path);
+
+          if (boardState.showCompass) {
+            const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            dot.setAttribute('cx', arcGeo.cx);
+            dot.setAttribute('cy', arcGeo.cy);
+            dot.setAttribute('r', Math.max(3.5, Math.min(pxSize * 0.1, 6)));
+            dot.setAttribute('fill', '#c62828');
+            dot.setAttribute('stroke', '#ffffff');
+            dot.setAttribute('stroke-width', '1.2');
+            svgOverlay.appendChild(dot);
+          }
+
+          el.appendChild(svgOverlay);
+        }
+
+        el.title = 'Clic per seleccionar | Arrossega per moure | Doble clic per esborrar';
+        
+        el.addEventListener('dblclick', (e) => {
+          e.stopPropagation();
+          deleteBoardPiece(sq.uid);
+        });
+
+        enableBoardPieceDrag(el, sq);
+        gridBoard.appendChild(el);
+      });
+
+      boardCountEl.textContent = boardState.placed.length;
+      boardTotalAreaEl.textContent = boardState.showArea ? totalArea : '?';
+      boardArcCountEl.textContent = arcCount;
+      
+      // Estat dels botons que depenen de la selecció
+      const selectedPiece = boardState.placed.find(item => item.uid === boardState.selectedUid);
+      boardDeleteSelectedBtn.disabled = !selectedPiece;
+      boardDrawArcBtn.disabled = !selectedPiece;
+      boardRotateSqBtn.disabled = !selectedPiece;
+
+      if (selectedPiece && selectedPiece.arcDir !== null && selectedPiece.arcDir !== undefined) {
+        boardDrawArcBtn.classList.add('active-orange');
+        boardDrawArcBtn.textContent = '❌ Treu arc';
+      } else {
+        boardDrawArcBtn.classList.remove('active-orange');
+        boardDrawArcBtn.textContent = '🌀 Dibuixa arc';
+      }
+
+      boardToggleSide.classList.toggle('active', boardState.showSide);
+      boardToggleSide.setAttribute('aria-pressed', boardState.showSide);
+      
+      boardToggleArea.classList.toggle('active', boardState.showArea);
+      boardToggleArea.setAttribute('aria-pressed', boardState.showArea);
+
+      boardToggleCompass.classList.toggle('active-red', boardState.showCompass);
+      boardToggleCompass.setAttribute('aria-pressed', boardState.showCompass);
+    }
+
+    function deleteBoardPiece(uid) {
+      boardState.placed = boardState.placed.filter(item => item.uid !== uid);
+      if (boardState.selectedUid === uid) {
+        boardState.selectedUid = null;
+      }
+      playTone(240);
+      renderBoard();
+    }
+
+    function enableBoardPieceDrag(el, sq) {
+      let isDragging = false;
+      let hasMoved = false;
+      let startX, startY, origLeft, origTop;
+
+      el.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        e.preventDefault();
+        e.stopPropagation();
+        
+        // Actualitzem visualment la selecció al moment sense destruir el DOM abans de pointerup
+        boardState.selectedUid = sq.uid;
+        document.querySelectorAll('.placed-square.selected').forEach(node => node.classList.remove('selected'));
+        el.classList.add('selected');
+
+        const selectedPiece = boardState.placed.find(item => item.uid === sq.uid);
+        boardDeleteSelectedBtn.disabled = !selectedPiece;
+        boardDrawArcBtn.disabled = !selectedPiece;
+        boardRotateSqBtn.disabled = !selectedPiece;
+
+        isDragging = true;
+        hasMoved = false;
+        el.classList.add('dragging');
+        el.setPointerCapture(e.pointerId);
+
+        startX = e.clientX;
+        startY = e.clientY;
+        origLeft = sq.gx * CELL_PX;
+        origTop = sq.gy * CELL_PX;
+      });
+
+      el.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+
+        if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
+          hasMoved = true;
+        }
+
+        let newLeft = origLeft + dx;
+        let newTop = origTop + dy;
+
+        const maxLeft = (COLS - sq.size) * CELL_PX;
+        const maxTop = (ROWS - sq.size) * CELL_PX;
+        newLeft = Math.max(0, Math.min(maxLeft, newLeft));
+        newTop = Math.max(0, Math.min(maxTop, newTop));
+
+        el.style.left = `${newLeft}px`;
+        el.style.top = `${newTop}px`;
+      });
+
+      el.addEventListener('pointerup', (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        el.classList.remove('dragging');
+        el.releasePointerCapture(e.pointerId);
+
+        if (hasMoved) {
+          const currentLeft = parseFloat(el.style.left);
+          const currentTop = parseFloat(el.style.top);
+          sq.gx = Math.round(currentLeft / CELL_PX);
+          sq.gy = Math.round(currentTop / CELL_PX);
+          playTone(500, 0.04);
+        } else {
+          playTone(580, 0.03);
+        }
+        renderBoard();
+      });
+    }
+
+    // Permetre esborrar amb Supr/Delete o girar 90° amb la tecla R quan hi ha un quadrat seleccionat
+    document.addEventListener('keydown', (e) => {
+      const isBoardTabActive = document.getElementById('tab-board').classList.contains('active');
+      if (!isBoardTabActive || !boardState.selectedUid) return;
+
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        deleteBoardPiece(boardState.selectedUid);
+      } else if (e.key === 'r' || e.key === 'R') {
+        rotateSelectedBoardPiece();
+      }
+    });
+
+    function rotateSelectedBoardPiece() {
+      const sq = boardState.placed.find(item => item.uid === boardState.selectedUid);
+      if (!sq) return;
+      // Si encara no té arc, en crear-lo el posem a 0; si ja en té, el girem 90°
+      if (sq.arcDir === null || sq.arcDir === undefined) {
+        sq.arcDir = 0;
+        boardState.showCompass = true;
+      } else {
+        sq.arcDir = (sq.arcDir + 1) % 4;
+      }
+      playTone(660);
+      renderBoard();
+    }
+
+    boardDeleteSelectedBtn.addEventListener('click', () => {
+      if (boardState.selectedUid) {
+        deleteBoardPiece(boardState.selectedUid);
+      }
+    });
+
+    boardClearBtn.addEventListener('click', () => {
+      boardState.placed = [];
+      boardState.selectedUid = null;
+      playTone(200);
+      renderBoard();
+    });
+
+    boardToggleSide.addEventListener('click', () => {
+      boardState.showSide = !boardState.showSide;
+      playTone(520);
+      renderDock();
+      renderBoard();
+    });
+
+    boardToggleArea.addEventListener('click', () => {
+      boardState.showArea = !boardState.showArea;
+      playTone(580);
+      renderDock();
+      renderBoard();
+    });
+
+    boardDrawArcBtn.addEventListener('click', () => {
+      const sq = boardState.placed.find(item => item.uid === boardState.selectedUid);
+      if (!sq) return;
+      if (sq.arcDir === null || sq.arcDir === undefined) {
+        sq.arcDir = 0;
+        boardState.showCompass = true;
+        playTone(620);
+      } else {
+        sq.arcDir = null;
+        playTone(420);
+      }
+      renderBoard();
+    });
+
+    boardRotateSqBtn.addEventListener('click', () => {
+      rotateSelectedBoardPiece();
+    });
+
+    boardToggleCompass.addEventListener('click', () => {
+      boardState.showCompass = !boardState.showCompass;
+      playTone(690);
+      renderBoard();
+    });
+
+    // ==========================================
+    // LÒGICA PESTANYA 2: CONSTRUCCIÓ GUIADA
+    // ==========================================
+    const MAX_SQUARES = 10;
+    const COLORS = [
+      '#a5d6a7', '#81c784', '#fff59d', '#ffcc80', '#ffab91',
+      '#ce93d8', '#90caf9', '#80deea', '#bcaaa4', '#b0bec5'
+    ];
+
+    let state = {
+      count: 1,
+      arcCount: 0, // Nombre d'arcs dibuixats pas a pas (de 0 fins a state.count)
+      showSide: false,
+      showArea: false,
+      showCompass: false,
+      showHelpArc: false
+    };
+
+    const svg = document.getElementById('fib-svg');
+    const btnAdd = document.getElementById('btn-add');
+    const btnRemove = document.getElementById('btn-remove');
+    const btnReset = document.getElementById('btn-reset');
+    const toggleSide = document.getElementById('toggle-side');
+    const toggleArea = document.getElementById('toggle-area');
+    const btnArcNext = document.getElementById('btn-arc-next');
+    const btnArcPrev = document.getElementById('btn-arc-prev');
+    const toggleArc = document.getElementById('toggle-arc');
+    const toggleCompass = document.getElementById('toggle-compass');
+    const toggleHelpArc = document.getElementById('toggle-help-arc');
+    const arcFormulaBox = document.getElementById('arc-formula-box');
+    
+    const statRectDim = document.getElementById('stat-rect-dim');
+    const statTotalArea = document.getElementById('stat-total-area');
+    const statTotalArc = document.getElementById('stat-total-arc');
+    const tableBody = document.getElementById('data-table-body');
+
+    function generateFibonacciData(n) {
+      const squares = [];
+      let fPrev = 0;
+      let fCurr = 1;
+      let minX = 0, minY = 0, maxX = 1, maxY = 1;
+
+      for (let i = 0; i < n; i++) {
+        const size = (i === 0) ? 1 : fPrev + fCurr;
+        if (i > 0) {
+          fPrev = fCurr;
+          fCurr = size;
+        }
+
+        let x = 0, y = 0;
+        const dir = i % 4;
+
+        if (i === 0) {
+          x = 0; y = 0;
+        } else if (dir === 1) {
+          x = maxX; y = minY; maxX += size;
+        } else if (dir === 2) {
+          x = minX; y = minY - size; minY -= size;
+        } else if (dir === 3) {
+          x = minX - size; y = minY; minX -= size;
+        } else if (dir === 0) {
+          x = minX; y = maxY; maxY += size;
+        }
+
+        const arcLen = (Math.PI * size) / 2;
+
+        squares.push({
+          index: i + 1,
+          size: size,
+          area: size * size,
+          arcLen: arcLen,
+          x: x,
+          y: y,
+          dir: dir,
+          color: COLORS[i % COLORS.length]
+        });
+      }
+
+      return {
+        squares,
+        bounds: {
+          minX,
+          minY,
+          width: maxX - minX,
+          height: maxY - minY
+        }
+      };
+    }
+
+    /**
+     * Retorna les coordenades exactes del quart d'arc (1/4 de circumferència),
+     * el centre on s'ha de punxar el compàs (cx, cy) i els dos extrems (p1, p2).
+     * El primer quadrat (index === 1) dibuixa l'arc de dalt-esquerra (x, y) a baix-dreta (x+s, y+s)
+     * punxant al vèrtex superior dret (x+s, y) per enllaçar amb el 2n quadrat de manera contínua.
+     */
+    function getArcGeometry(sq) {
+      const { x, y, size, dir } = sq;
+
+      if (sq.index === 1) {
+        // 1r quadrat (esquerra): centre a dalt-dreta (x+s, y), arc de dalt-esquerra a baix-dreta
+        return {
+          path: `M ${x} ${y} A ${size} ${size} 0 0 0 ${x + size} ${y + size}`,
+          cx: x + size,
+          cy: y,
+          p1: { x: x, y: y },
+          p2: { x: x + size, y: y + size }
+        };
+      }
+      if (dir === 1) {
+        // Quadrat afegit a la dreta (2n, 6è...): centre a dalt-esquerra (x, y), arc de baix-esquerra a dalt-dreta
+        return {
+          path: `M ${x} ${y + size} A ${size} ${size} 0 0 0 ${x + size} ${y}`,
+          cx: x,
+          cy: y,
+          p1: { x: x, y: y + size },
+          p2: { x: x + size, y: y }
+        };
+      }
+      if (dir === 2) {
+        // Quadrat afegit amunt (3r, 7è...): centre a baix-esquerra (x, y+s), arc de baix-dreta a dalt-esquerra
+        return {
+          path: `M ${x + size} ${y + size} A ${size} ${size} 0 0 0 ${x} ${y}`,
+          cx: x,
+          cy: y + size,
+          p1: { x: x + size, y: y + size },
+          p2: { x: x, y: y }
+        };
+      }
+      if (dir === 3) {
+        // Quadrat afegit a l'esquerra (4t, 8è...): centre a baix-dreta (x+s, y+s), arc de dalt-dreta a baix-esquerra
+        return {
+          path: `M ${x + size} ${y} A ${size} ${size} 0 0 0 ${x} ${y + size}`,
+          cx: x + size,
+          cy: y + size,
+          p1: { x: x + size, y: y },
+          p2: { x: x, y: y + size }
+        };
+      }
+      // dir === 0 (5è, 9è...): quadrat afegit avall: centre a dalt-dreta (x+s, y), arc de dalt-esquerra a baix-dreta
+      return {
+        path: `M ${x} ${y} A ${size} ${size} 0 0 0 ${x + size} ${y + size}`,
+        cx: x + size,
+        cy: y,
+        p1: { x: x, y: y },
+        p2: { x: x + size, y: y + size }
+      };
+    }
+
+    function renderAuto() {
+      // Assegurem que el nombre d'arcs no superi mai el nombre de quadrats visibles
+      if (state.arcCount > state.count) {
+        state.arcCount = state.count;
+      }
+
+      const { squares, bounds } = generateFibonacciData(state.count);
+      const pad = Math.max(bounds.width, bounds.height) * 0.06;
+      svg.setAttribute(
+        'viewBox',
+        `${bounds.minX - pad} ${bounds.minY - pad} ${bounds.width + pad * 2} ${bounds.height + pad * 2}`
+      );
+
+      svg.innerHTML = '';
+      const maxDim = Math.max(bounds.width, bounds.height);
+      const strokeW = maxDim * 0.005;
+
+      // Capa 1: Quadrats base
+      squares.forEach(sq => {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', sq.x);
+        rect.setAttribute('y', sq.y);
+        rect.setAttribute('width', sq.size);
+        rect.setAttribute('height', sq.size);
+        rect.setAttribute('fill', sq.color);
+        rect.setAttribute('stroke', '#1b5e20');
+        rect.setAttribute('stroke-width', strokeW);
+        rect.setAttribute('stroke-linejoin', 'round');
+        g.appendChild(rect);
+
+        svg.appendChild(g);
+      });
+
+      // Capa 2: Pistes visuals del centre del compàs i radis discontinus
+      // Es mostren per a tots els quadrats si "Centre compàs" està actiu,
+      // i a més es destaca automàticament el següent quadrat on toca punxar el compàs
+      if (state.showCompass || state.arcCount > 0) {
+        const compassLayer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        squares.forEach((sq, idx) => {
+          const isDrawn = idx < state.arcCount;
+          const isNextStep = idx === state.arcCount && state.arcCount > 0;
+          
+          if (!state.showCompass && !isNextStep) return;
+
+          const arcGeo = getArcGeometry(sq);
+
+          // Dos radis discontinus des del vèrtex centre fins als extrems de l'arc
+          [arcGeo.p1, arcGeo.p2].forEach(pt => {
+            const radLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            radLine.setAttribute('x1', arcGeo.cx);
+            radLine.setAttribute('y1', arcGeo.cy);
+            radLine.setAttribute('x2', pt.x);
+            radLine.setAttribute('y2', pt.y);
+            radLine.setAttribute('stroke', '#c62828');
+            radLine.setAttribute('stroke-width', isNextStep ? strokeW * 1.4 : strokeW * 1.05);
+            radLine.setAttribute('stroke-dasharray', `${strokeW * 2.5},${strokeW * 2}`);
+            radLine.setAttribute('opacity', isNextStep ? '0.95' : '0.7');
+            compassLayer.appendChild(radLine);
+          });
+
+          // Punt vermell marcador al vèrtex on s'ha de punxar el compàs
+          const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          dot.setAttribute('cx', arcGeo.cx);
+          dot.setAttribute('cy', arcGeo.cy);
+          const baseRadius = Math.min(sq.size * 0.14, maxDim * 0.015);
+          dot.setAttribute('r', isNextStep ? baseRadius * 1.35 : baseRadius);
+          dot.setAttribute('fill', isNextStep ? '#d84315' : '#c62828');
+          dot.setAttribute('stroke', '#ffffff');
+          dot.setAttribute('stroke-width', strokeW * 0.7);
+          compassLayer.appendChild(dot);
+        });
+        svg.appendChild(compassLayer);
+      }
+
+      // Capa 3: Espiral (només els trams dibuixats fins a state.arcCount)
+      if (state.arcCount > 0) {
+        const arcLayer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        squares.slice(0, state.arcCount).forEach(sq => {
+          const arcGeo = getArcGeometry(sq);
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', arcGeo.path);
+          path.setAttribute('fill', 'none');
+          path.setAttribute('stroke', '#d84315');
+          path.setAttribute('stroke-width', strokeW * 2.3);
+          path.setAttribute('stroke-linecap', 'round');
+          arcLayer.appendChild(path);
+        });
+        svg.appendChild(arcLayer);
+      }
+
+      // Capa 4: Etiquetes de text centrades i escalades perquè mai sobresurtin
+      squares.forEach((sq, idx) => {
+        const isArcDrawn = idx < state.arcCount;
+        const lines = [];
+        if (state.showSide) lines.push({ text: `c=${sq.size}`, color: '#111827' });
+        if (state.showArea) lines.push({ text: `A=${sq.area}`, color: '#1b5e20' });
+        if (isArcDrawn) lines.push({ text: `L=${sq.arcLen.toFixed(1)}`, color: '#d84315' });
+
+        if (lines.length > 0) {
+          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          text.setAttribute('x', sq.x + sq.size / 2);
+          text.setAttribute('y', sq.y + sq.size / 2);
+          text.setAttribute('text-anchor', 'middle');
+          text.setAttribute('dominant-baseline', 'central');
+          text.setAttribute('font-weight', 'bold');
+
+          const scaleFactor = lines.length === 1 ? 0.25 : (lines.length === 2 ? 0.17 : 0.13);
+          const fontSize = sq.size * scaleFactor;
+          text.setAttribute('font-size', fontSize);
+
+          const startDy = -((lines.length - 1) * 1.15) / 2;
+          lines.forEach((line, lIdx) => {
+            const tspan = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+            tspan.setAttribute('x', sq.x + sq.size / 2);
+            tspan.setAttribute('dy', lIdx === 0 ? `${startDy}em` : '1.15em');
+            tspan.setAttribute('fill', line.color);
+            tspan.textContent = line.text;
+            text.appendChild(tspan);
+          });
+
+          svg.appendChild(text);
+        }
+      });
+
+      updatePanel(squares, bounds);
+      updateAutoButtons();
+    }
+
+    function updatePanel(squares, bounds) {
+      let cumulativeArea = 0;
+      let cumulativeArc = 0;
+      tableBody.innerHTML = '';
+
+      squares.forEach((sq, idx) => {
+        const isArcDrawn = idx < state.arcCount;
+        cumulativeArea += sq.area;
+        if (isArcDrawn) {
+          cumulativeArc += sq.arcLen;
+        }
+
+        const tr = document.createElement('tr');
+        const sideTxt = state.showSide ? `<strong>${sq.size}</strong>` : '?';
+        const areaTxt = state.showArea ? `<strong>${sq.area}</strong>` : '?';
+        const sumAreaTxt = state.showArea ? `<strong>${cumulativeArea}</strong>` : '?';
+        const arcTxt = isArcDrawn ? `<strong style="color:#d84315">${sq.arcLen.toFixed(2)}</strong>` : '?';
+
+        tr.innerHTML = `
+          <td><span class="color-dot" style="background:${sq.color}; border:1px solid #555;"></span> ${sq.index}</td>
+          <td>${sideTxt}</td>
+          <td>${areaTxt}</td>
+          <td>${sumAreaTxt}</td>
+          <td>${arcTxt}</td>
+        `;
+        tableBody.appendChild(tr);
+      });
+
+      const dimTxt = state.showSide ? `${bounds.width}×${bounds.height}` : '?×?';
+      statRectDim.textContent = `${state.count} (${dimTxt})`;
+      statTotalArea.textContent = state.showArea ? cumulativeArea : '?';
+      statTotalArc.textContent = state.arcCount > 0 ? `${cumulativeArc.toFixed(2)} (${state.arcCount}/${state.count})` : '?';
+    }
+
+    function updateAutoButtons() {
+      btnAdd.disabled = state.count >= MAX_SQUARES;
+      btnRemove.disabled = state.count <= 1;
+      
+      btnArcNext.disabled = state.arcCount >= state.count;
+      btnArcPrev.disabled = state.arcCount <= 0;
+
+      const isFullSpiral = state.arcCount === state.count && state.count > 0;
+      
+      toggleSide.classList.toggle('active', state.showSide);
+      toggleSide.setAttribute('aria-pressed', state.showSide);
+      
+      toggleArea.classList.toggle('active', state.showArea);
+      toggleArea.setAttribute('aria-pressed', state.showArea);
+      
+      toggleArc.classList.toggle('active-orange', isFullSpiral);
+      toggleArc.setAttribute('aria-pressed', isFullSpiral);
+
+      toggleCompass.classList.toggle('active-red', state.showCompass);
+      toggleCompass.setAttribute('aria-pressed', state.showCompass);
+
+      toggleHelpArc.classList.toggle('active-orange', state.showHelpArc);
+      arcFormulaBox.classList.toggle('visible', state.showHelpArc);
+    }
+
+    btnAdd.addEventListener('click', () => {
+      if (state.count < MAX_SQUARES) {
+        const wasFullSpiral = state.arcCount === state.count && state.arcCount > 0;
+        state.count++;
+        if (wasFullSpiral) {
+          state.arcCount = state.count;
+        }
+        playTone(300 + state.count * 45);
+        renderAuto();
+      }
+    });
+
+    btnRemove.addEventListener('click', () => {
+      if (state.count > 1) {
+        state.count--;
+        if (state.arcCount > state.count) {
+          state.arcCount = state.count;
+        }
+        playTone(250);
+        renderAuto();
+      }
+    });
+
+    btnReset.addEventListener('click', () => {
+      state.count = 1;
+      state.arcCount = 0;
+      state.showSide = false;
+      state.showArea = false;
+      state.showCompass = false;
+      state.showHelpArc = false;
+      playTone(200);
+      renderAuto();
+    });
+
+    toggleSide.addEventListener('click', () => {
+      state.showSide = !state.showSide;
+      playTone(520);
+      renderAuto();
+    });
+
+    toggleArea.addEventListener('click', () => {
+      state.showArea = !state.showArea;
+      playTone(580);
+      renderAuto();
+    });
+
+    btnArcNext.addEventListener('click', () => {
+      if (state.arcCount < state.count) {
+        state.arcCount++;
+        // Activem automàticament les pistes del compàs en dibuixar per parts
+        if (state.arcCount === 1) {
+          state.showCompass = true;
+        }
+        playTone(540 + state.arcCount * 35);
+        renderAuto();
+      }
+    });
+
+    btnArcPrev.addEventListener('click', () => {
+      if (state.arcCount > 0) {
+        state.arcCount--;
+        playTone(460);
+        renderAuto();
+      }
+    });
+
+    toggleArc.addEventListener('click', () => {
+      if (state.arcCount === state.count) {
+        state.arcCount = 0;
+        playTone(420);
+      } else {
+        state.arcCount = state.count;
+        playTone(650);
+      }
+      renderAuto();
+    });
+
+    toggleCompass.addEventListener('click', () => {
+      state.showCompass = !state.showCompass;
+      playTone(690);
+      renderAuto();
+    });
+
+    toggleHelpArc.addEventListener('click', () => {
+      state.showHelpArc = !state.showHelpArc;
+      playTone(500);
+      updateAutoButtons();
+    });
+
+    // Inicialitzacions
+    renderDock();
+    renderBoard();
+    renderAuto();
+
+    // ==========================================
+    // LÒGICA PESTANYA 3: PROPORCIÓ I SECCIÓ ÀURIA
+    // ==========================================
+    const phiStepSlider = document.getElementById('phi-step-slider');
+    const phiRectSize = document.getElementById('phi-rect-size');
+    const phiRectDiv = document.getElementById('phi-rect-div');
+    const phiRectDiff = document.getElementById('phi-rect-diff');
+    const phiRectSvg = document.getElementById('phi-rect-svg');
+
+    const PHI_VAL = (1 + Math.sqrt(5)) / 2; // 1.6180339...
+
+    function renderPhiComparison() {
+      const steps = parseInt(phiStepSlider.value, 10);
+      const { bounds } = generateFibonacciData(steps + 1);
+      const longSide = Math.max(bounds.width, bounds.height);
+      const shortSide = Math.min(bounds.width, bounds.height);
+      const ratio = longSide / shortSide;
+
+      phiRectSize.textContent = `${longSide} × ${shortSide}`;
+      phiRectDiv.textContent = `${ratio.toFixed(3).replace('.', ',')}`;
+      phiRectDiff.textContent = Math.abs(ratio - PHI_VAL) < 0.01 ? 'Clavat! 1,618 🌟' : '1,618 ✨';
+
+      // Dibuixem el rectangle en horitzontal perquè es pugui comparar fàcilment
+      const svgW = 360;
+      const svgH = 215;
+      const pad = 26;
+      const maxDrawW = svgW - pad * 2;
+      const maxDrawH = svgH - pad * 2;
+
+      const scale = Math.min(maxDrawW / longSide, maxDrawH / shortSide);
+      const drawW = longSide * scale;
+      const drawH = shortSide * scale;
+      const startX = (svgW - drawW) / 2;
+      const startY = (svgH - drawH) / 2;
+
+      // Dibuixem el rectangle auri ideal de referència amb línia discontínua daurada
+      const idealW = drawH * PHI_VAL;
+      const idealX = (svgW - idealW) / 2;
+
+      phiRectSvg.innerHTML = `
+        <rect x="${startX}" y="${startY}" width="${drawW}" height="${drawH}" rx="6" fill="#dcfce7" stroke="#1b5e20" stroke-width="2.5"/>
+        <rect x="${idealX}" y="${startY}" width="${idealW}" height="${drawH}" rx="6" fill="none" stroke="#d97706" stroke-width="2.5" stroke-dasharray="6,4"/>
+        <text x="${svgW / 2}" y="${startY - 8}" text-anchor="middle" font-size="12" font-weight="800" fill="#1b5e20">
+          Costat llarg = ${longSide}
+        </text>
+        <text x="${startX - 8}" y="${svgH / 2}" text-anchor="end" dominant-baseline="middle" font-size="12" font-weight="800" fill="#1b5e20">
+          ${shortSide}
+        </text>
+        <text x="${svgW / 2}" y="${startY + drawH + 17}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">
+          --- Línia daurada: la forma perfecta del Rectangle d'Or!
+        </text>
+      `;
+    }
+
+    phiStepSlider.addEventListener('input', () => {
+      renderPhiComparison();
+      playTone(400 + parseInt(phiStepSlider.value, 10) * 35, 0.04);
+    });
+
+    // Laboratori interactiu de la Secció Àuria (Barra d'or de 100 cm)
+    const goldenCutSlider = document.getElementById('golden-cut-slider');
+    const btnSnapGolden = document.getElementById('btn-snap-golden');
+    const goldenCutSvg = document.getElementById('golden-cut-svg');
+    const cutRatio1 = document.getElementById('cut-ratio-1');
+    const cutRatio2 = document.getElementById('cut-ratio-2');
+    const goldenCutFeedback = document.getElementById('golden-cut-feedback');
+
+    function renderGoldenCut() {
+      const a = parseFloat(goldenCutSlider.value);
+      const total = 100;
+      const b = +(total - a).toFixed(1);
+
+      const r1 = total / a;
+      const r2 = a / b;
+      const diff = Math.abs(r1 - r2);
+
+      cutRatio1.textContent = `${r1.toFixed(2).replace('.', ',')} vegades`;
+      cutRatio2.textContent = `${r2.toFixed(2).replace('.', ',')} vegades`;
+
+      const barX = 20;
+      const barY = 38;
+      const barW = 360;
+      const barH = 34;
+      const cutPx = (a / total) * barW;
+
+      goldenCutSvg.innerHTML = `
+        <line x1="${barX}" y1="18" x2="${barX + barW}" y2="18" stroke="#64748b" stroke-width="1.5"/>
+        <line x1="${barX}" y1="13" x2="${barX}" y2="23" stroke="#64748b" stroke-width="1.5"/>
+        <line x1="${barX + barW}" y1="13" x2="${barX + barW}" y2="23" stroke="#64748b" stroke-width="1.5"/>
+        <text x="${barX + barW / 2}" y="13" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">
+          Barra sencera = 100 cm
+        </text>
+
+        <rect x="${barX}" y="${barY}" width="${cutPx}" height="${barH}" rx="4" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+        <text x="${barX + cutPx / 2}" y="${barY + barH / 2 + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="#713f12">
+          Gran: ${a.toFixed(1).replace('.', ',')} cm
+        </text>
+
+        <rect x="${barX + cutPx}" y="${barY}" width="${barW - cutPx}" height="${barH}" rx="4" fill="#bae6fd" stroke="#0369a1" stroke-width="2"/>
+        <text x="${barX + cutPx + (barW - cutPx) / 2}" y="${barY + barH / 2 + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#0c4a6e">
+          Petit: ${b.toFixed(1).replace('.', ',')} cm
+        </text>
+
+        <line x1="${barX + cutPx}" y1="${barY - 6}" x2="${barX + cutPx}" y2="${barY + barH + 10}" stroke="#d84315" stroke-width="2.5" stroke-dasharray="4,2"/>
+        <text x="${barX + cutPx}" y="${barY + barH + 24}" text-anchor="middle" font-size="13">✂️</text>
+      `;
+
+      goldenCutFeedback.classList.remove('success', 'close');
+      if (diff <= 0.03) {
+        goldenCutFeedback.classList.add('success');
+        goldenCutFeedback.innerHTML = `🎉 <strong>Ho has clavat!</strong> Els dos números són <strong>1,62</strong>! Això és la <strong>Secció Àuria</strong>!`;
+      } else if (diff <= 0.25) {
+        goldenCutFeedback.classList.add('close');
+        goldenCutFeedback.innerHTML = `🔥 <strong>Quasi ho tens!</strong> Mira els dos números de dalt: ja gairebé són iguals!`;
+      } else {
+        goldenCutFeedback.innerHTML = a < 61.8
+          ? `⬅️ El tros gran encara és massa curt. Mou les tisores cap a la <strong>dreta</strong>!`
+          : `➡️ T'has passat una mica! Mou les tisores cap a l'<strong>esquerra</strong>.`;
+      }
+    }
+
+    goldenCutSlider.addEventListener('input', () => {
+      renderGoldenCut();
+    });
+
+    btnSnapGolden.addEventListener('click', () => {
+      goldenCutSlider.value = 61.8;
+      renderGoldenCut();
+      playTone(660, 0.12);
+    });
+
+    // ==========================================
+    // LÒGICA PESTANYA 4: GALERIA AMB ENCAIX MATEMÀTIC PRECÍS
+    // ==========================================
+    function generateSpiralSeedsSvg() {
+      // Genera 180 llavors amb l'angle auri (137.508°) perquè l'encaix sigui 100% real
+      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+      let seedsHtml = '';
+      for (let i = 1; i <= 180; i++) {
+        const r = Math.sqrt(i) * 11.2;
+        const theta = i * goldenAngle;
+        const cx = 340 + r * Math.cos(theta);
+        const cy = 212.5 + r * Math.sin(theta);
+        const size = 2.6 + (i / 180) * 2.4;
+        const fill = i < 45 ? '#65a30d' : (i < 110 ? '#ca8a04' : '#78350f');
+        seedsHtml += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${size.toFixed(1)}" fill="${fill}" stroke="#fef08a" stroke-width="0.6"/>`;
+      }
+      return seedsHtml;
+    }
+
+    function generateSunflowerArmsOverlay() {
+      // Dibuixa 13 braços en un sentit i 21 en l'altre connectant les llavors reals
+      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+      let armsHtml = '';
+      // 13 espirals cap a un costat (vermell)
+      for (let start = 1; start <= 13; start++) {
+        let pts = [];
+        for (let idx = start; idx <= 180; idx += 13) {
+          const r = Math.sqrt(idx) * 11.2;
+          const theta = idx * goldenAngle;
+          pts.push(`${(340 + r * Math.cos(theta)).toFixed(1)},${(212.5 + r * Math.sin(theta)).toFixed(1)}`);
+        }
+        armsHtml += `<polyline points="${pts.join(' ')}" fill="none" stroke="#ef4444" stroke-width="2.3" stroke-linecap="round" opacity="0.9"/>`;
+      }
+      // 21 espirals cap a l'altre costat (blau cel)
+      for (let start = 1; start <= 21; start++) {
+        let pts = [];
+        for (let idx = start; idx <= 180; idx += 21) {
+          const r = Math.sqrt(idx) * 11.2;
+          const theta = idx * goldenAngle;
+          pts.push(`${(340 + r * Math.cos(theta)).toFixed(1)},${(212.5 + r * Math.sin(theta)).toFixed(1)}`);
+        }
+        armsHtml += `<polyline points="${pts.join(' ')}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" opacity="0.9"/>`;
+      }
+      return armsHtml;
+    }
+
+    function generatePineconeSvg(showOverlay) {
+      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+      let scales = '';
+      for (let i = 110; i >= 1; i--) {
+        const r = Math.sqrt(i) * 14.5;
+        const theta = i * goldenAngle;
+        const cx = 340 + r * Math.cos(theta);
+        const cy = 212.5 + r * Math.sin(theta);
+        const deg = (theta * 180) / Math.PI + 90;
+        const rx = 8 + (i / 110) * 9;
+        const ry = 12 + (i / 110) * 12;
+        scales += `
+          <g transform="translate(${cx.toFixed(1)}, ${cy.toFixed(1)}) rotate(${deg.toFixed(1)})">
+            <ellipse cx="0" cy="0" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="#78350f" stroke="#451a03" stroke-width="1.8"/>
+            <ellipse cx="0" cy="-3" rx="${(rx * 0.65).toFixed(1)}" ry="${(ry * 0.55).toFixed(1)}" fill="#b45309"/>
+          </g>
+        `;
+      }
+      let overlay = '';
+      if (showOverlay) {
+        // 8 espirals cap a un costat i 13 cap a l'altre sobre les escates
+        for (let s = 1; s <= 8; s++) {
+          let pts = [];
+          for (let idx = s; idx <= 110; idx += 8) {
+            const r = Math.sqrt(idx) * 14.5;
+            const theta = idx * goldenAngle;
+            pts.push(`${(340 + r * Math.cos(theta)).toFixed(1)},${(212.5 + r * Math.sin(theta)).toFixed(1)}`);
+          }
+          overlay += `<polyline points="${pts.join(' ')}" fill="none" stroke="#fde047" stroke-width="3.2" stroke-linecap="round"/>`;
+        }
+        for (let s = 1; s <= 13; s++) {
+          let pts = [];
+          for (let idx = s; idx <= 110; idx += 13) {
+            const r = Math.sqrt(idx) * 14.5;
+            const theta = idx * goldenAngle;
+            pts.push(`${(340 + r * Math.cos(theta)).toFixed(1)},${(212.5 + r * Math.sin(theta)).toFixed(1)}`);
+          }
+          overlay += `<polyline points="${pts.join(' ')}" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>`;
+        }
+      }
+      return `
+        <svg viewBox="0 0 680 425">
+          <rect width="680" height="425" fill="#ecfdf5"/>
+          <circle cx="340" cy="212.5" r="175" fill="#451a03"/>
+          ${scales}
+          ${overlay}
+        </svg>
+      `;
+    }
+
+    const GALLERY_DATA = {
+      nautilus: {
+        desc: '<strong>🐚 Closca de Nàutil (Natura):</strong> Aquest mol·lusc marí fabrica cada cambra nova seguint els quadrats de Fibonacci (1, 1, 2, 3, 5, 8, 13...). Mira com els envans interiors coincideixen just amb les línies dels quadrats i la corba ressegueix la closca!'
+      },
+      sunflower: {
+        desc: '<strong>🌻 Llavors del Gira-sol (Tasca 5 PD6):</strong> Les pipes neixen al centre girant <strong>137,5°</strong> cada vegada (l’angle d’or). Gràcies a això, es formen <strong>13 espirals vermelles</strong> cap a un costat i <strong>21 espirals blaves</strong> cap a l’altre: dos nombres seguits de Fibonacci!'
+      },
+      pinecone: {
+        desc: '<strong>🌲 Escates d’una Pinya (Tasca 5 PD6):</strong> Si mirem una pinya des de baix, les seves escates s’organitzen formant <strong>8 espirals grogues</strong> en un sentit i <strong>13 espirals blaves</strong> en el sentit contrari per aprofitar tot l’espai sense deixar buits.'
+      },
+      galaxy: {
+        desc: '<strong>🌌 Galàxia Espiral (Univers):</strong> Els grans braços d’estrelles d’una galàxia s’obren des del nucli brillant seguint exactament l’espiral de Fibonacci en totes dues direccions.'
+      },
+      parthenon: {
+        desc: '<strong>🏛️ El Partenó d’Atenes (Arquitectura):</strong> Els arquitectes grecs van construir aquest temple perquè tota la façana encaixés dins d’un <strong>Rectangle Auri</strong>, dividint la teulada i les columnes amb la proporció 1,618.'
+      },
+      wave: {
+        desc: '<strong>🌊 La Gran Ona de Kanagawa (Hokusai):</strong> El pintor japonès Hokusai va dibuixar la cresta de l’ona gegant seguint l’espiral de Fibonacci perquè la mirada de qui mira el quadre viatgi directe cap a l’escuma que cau sobre les barques.'
+      },
+      eiffel: {
+        desc: '<strong>🗼 La Torre Eiffel (Enginyeria):</strong> El <strong>segon pis</strong> divideix l’alçada total de la torre exactament seguint la <strong>Secció Àuria</strong>: la part inferior (<strong>a</strong>) mesura 1,618 vegades la part superior (<strong>b</strong>). Això li dona un equilibri visual i una estabilitat perfectes!'
+      },
+      ear: {
+        desc: '<strong>👂 L’Orella Humana (El Nostre Cos):</strong> El pavelló de l’orella i el cargol intern tenen forma d’espiral de Fibonacci perquè les ones del so rebotin suaument cap a dins.'
+      },
+      hand: {
+        desc: '<strong>✋ Els ossos de la mà i el dit índex (El Nostre Cos):</strong> Mira la teva mà! Des del palmell fins a la punta del dit tenim 4 ossos seguits: el <strong>Metacarpià (8)</strong>, la <strong>1a falange (5)</strong>, la <strong>2a falange (3)</strong> i la <strong>3a falange o punta (2)</strong>. Són quatre nombres seguits de Fibonacci (2, 3, 5, 8)!'
+      }
+    };
+
+    let galleryState = {
+      currentKey: 'nautilus',
+      showOverlay: true
+    };
+
+    const viewerStage = document.getElementById('viewer-stage');
+    const viewerDesc = document.getElementById('viewer-desc');
+    const galToggleOverlay = document.getElementById('gal-toggle-overlay');
+    const galButtons = document.querySelectorAll('.gallery-item-btn');
+
+    function getExactGallerySvg(key, showOverlay) {
+      // Base del rectangle de Fibonacci 416 x 256 centrat a (132, 84.5)
+      const goldenGuide = showOverlay ? `
+        <g transform="translate(132, 84.5)">
+          <rect x="0" y="0" width="416" height="256" fill="rgba(251, 191, 36, 0.08)" stroke="#fbbf24" stroke-width="3" stroke-dasharray="6,4"/>
+          <line x1="256" y1="0" x2="256" y2="256" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4,3"/>
+          <line x1="256" y1="160" x2="416" y2="160" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4,3"/>
+          <line x1="320" y1="160" x2="320" y2="256" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4,3"/>
+          <line x1="256" y1="192" x2="320" y2="192" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4,3"/>
+          <path d="M 0 256 A 256 256 0 0 1 256 0 A 160 160 0 0 1 416 160 A 96 96 0 0 1 320 256 A 64 64 0 0 1 256 192 A 32 32 0 0 1 288 160"
+                fill="none" stroke="#ef4444" stroke-width="5.5" stroke-linecap="round"/>
+        </g>
+      ` : '';
+
+      if (key === 'nautilus') {
+        // Closca de Nàutil vista de perfil amb la seva espiral logarítmica completa,
+        // l'obertura frontal d'on surt el mol·lusc i tots els envans nacrats ben definits.
+        return `
+          <svg viewBox="0 0 680 425">
+            <defs>
+              <radialGradient id="seaBg" cx="50%" cy="50%" r="70%">
+                <stop offset="0%" stop-color="#0284c7"/>
+                <stop offset="100%" stop-color="#0f172a"/>
+              </radialGradient>
+              <radialGradient id="shellCream" cx="58%" cy="48%" r="58%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="50%" stop-color="#fef3c7"/>
+                <stop offset="85%" stop-color="#fde68a"/>
+                <stop offset="100%" stop-color="#d97706"/>
+              </radialGradient>
+              <linearGradient id="chamberShade" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.32"/>
+                <stop offset="100%" stop-color="#78350f" stop-opacity="0.12"/>
+              </linearGradient>
+            </defs>
+            <rect width="680" height="425" fill="url(#seaBg)"/>
+
+            <!-- Bombolles suaus al fons marí -->
+            <circle cx="105" cy="95" r="6" fill="#bae6fd" opacity="0.25"/>
+            <circle cx="122" cy="72" r="4" fill="#bae6fd" opacity="0.2"/>
+            <circle cx="575" cy="310" r="7" fill="#bae6fd" opacity="0.22"/>
+            <circle cx="595" cy="285" r="4.5" fill="#bae6fd" opacity="0.18"/>
+
+            <g transform="translate(132, 84.5)">
+              <!-- Cos sencer de la closca amb la boca oberta a l'esquerra inferior -->
+              <path d="M 0 256
+                       A 256 256 0 0 1 256 0
+                       A 160 160 0 0 1 416 160
+                       A 96 96 0 0 1 320 256
+                       A 64 64 0 0 1 256 192
+                       A 32 32 0 0 1 288 160
+                       C 288 185 245 215 180 232
+                       C 110 250 45 256 0 256 Z"
+                    fill="url(#shellCream)" stroke="#78350f" stroke-width="4.5" stroke-linejoin="round"/>
+
+              <!-- Franges atigrades exteriors de la closca del Nàutil -->
+              <path d="M 48 134 C 72 146 92 162 106 182" fill="none" stroke="#b45309" stroke-width="14" stroke-linecap="round" opacity="0.42"/>
+              <path d="M 108 62 C 132 82 148 104 156 126" fill="none" stroke="#b45309" stroke-width="15" stroke-linecap="round" opacity="0.42"/>
+              <path d="M 186 16 C 202 44 210 70 212 94" fill="none" stroke="#b45309" stroke-width="15" stroke-linecap="round" opacity="0.42"/>
+              <path d="M 272 4 C 272 34 268 60 264 82" fill="none" stroke="#b45309" stroke-width="14" stroke-linecap="round" opacity="0.42"/>
+              <path d="M 354 38 C 334 62 320 82 310 100" fill="none" stroke="#b45309" stroke-width="12" stroke-linecap="round" opacity="0.42"/>
+              <path d="M 404 112 C 378 124 358 132 344 138" fill="none" stroke="#b45309" stroke-width="11" stroke-linecap="round" opacity="0.42"/>
+
+              <!-- Espiral interior completa que enrotlla fins al centre (ull del cargol) -->
+              <path d="M 0 256
+                       A 256 256 0 0 1 256 0
+                       A 160 160 0 0 1 416 160
+                       A 96 96 0 0 1 320 256
+                       A 64 64 0 0 1 256 192
+                       A 32 32 0 0 1 288 160
+                       A 20 20 0 0 1 308 180
+                       A 12 12 0 0 1 296 192
+                       A 7 7 0 0 1 289 185"
+                    fill="none" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+
+              <!-- Envans corbats nacrats (septes) que divideixen les cambres d'aire -->
+              <!-- Cambra d'entrada (boca de la closca) -->
+              <path d="M 14 198 Q 62 216 98 205" fill="none" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+              <path d="M 52 130 Q 94 162 132 158" fill="none" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+              <path d="M 106 66 Q 134 112 172 118" fill="none" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+              <path d="M 176 20 Q 186 72 222 88" fill="none" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+              <path d="M 256 0 Q 242 54 274 78" fill="none" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+
+              <!-- Envans de la segona volta -->
+              <path d="M 334 22 Q 302 64 324 94" fill="none" stroke="#92400e" stroke-width="2.8" stroke-linecap="round"/>
+              <path d="M 392 84 Q 348 106 360 138" fill="none" stroke="#92400e" stroke-width="2.8" stroke-linecap="round"/>
+              <path d="M 415 160 Q 372 156 376 184" fill="none" stroke="#92400e" stroke-width="2.8" stroke-linecap="round"/>
+              <path d="M 390 226 Q 356 202 350 224" fill="none" stroke="#92400e" stroke-width="2.8" stroke-linecap="round"/>
+              <path d="M 332 255 Q 320 224 308 238" fill="none" stroke="#92400e" stroke-width="2.6" stroke-linecap="round"/>
+
+              <!-- Envans de la tercera volta (centre) -->
+              <path d="M 274 244 Q 286 216 272 218" fill="none" stroke="#92400e" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M 256 196 Q 280 190 272 178" fill="none" stroke="#92400e" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M 276 162 Q 290 176 290 162" fill="none" stroke="#92400e" stroke-width="2.2" stroke-linecap="round"/>
+
+              <!-- Centre fosc de l'espiral -->
+              <circle cx="294" cy="183" r="5" fill="#451a03"/>
+            </g>
+            ${goldenGuide}
+          </svg>
+        `;
+      }
+
+      if (key === 'sunflower') {
+        let petals = '';
+        for (let a = 0; a < 360; a += 15) {
+          petals += `<ellipse cx="340" cy="48" rx="18" ry="55" fill="#facc15" stroke="#eab308" stroke-width="1.5" transform="rotate(${a} 340 212.5)"/>`;
+        }
+        return `
+          <svg viewBox="0 0 680 425">
+            <rect width="680" height="425" fill="#ecfccb"/>
+            ${petals}
+            <circle cx="340" cy="212.5" r="158" fill="#422006" stroke="#713f12" stroke-width="4"/>
+            ${generateSpiralSeedsSvg()}
+            ${showOverlay ? generateSunflowerArmsOverlay() : ''}
+          </svg>
+        `;
+      }
+
+      if (key === 'pinecone') {
+        return generatePineconeSvg(showOverlay);
+      }
+
+      if (key === 'galaxy') {
+        return `
+          <svg viewBox="0 0 680 425">
+            <rect width="680" height="425" fill="#090d16"/>
+            <circle cx="110" cy="70" r="2" fill="white" opacity="0.8"/>
+            <circle cx="580" cy="90" r="2.5" fill="white" opacity="0.7"/>
+            <circle cx="95" cy="340" r="1.8" fill="white" opacity="0.8"/>
+            <circle cx="600" cy="330" r="2" fill="white" opacity="0.9"/>
+            <g transform="translate(132, 84.5)">
+              <ellipse cx="288" cy="176" rx="185" ry="120" fill="rgba(56, 189, 248, 0.14)"/>
+              <circle cx="288" cy="176" r="34" fill="#fef08a"/>
+              <circle cx="288" cy="176" r="16" fill="#ffffff"/>
+              <!-- Braç 1 (coincideix amb l'espiral) -->
+              <path d="M 0 256 A 256 256 0 0 1 256 0 A 160 160 0 0 1 416 160 A 96 96 0 0 1 320 256 A 64 64 0 0 1 256 192 A 32 32 0 0 1 288 160"
+                    fill="none" stroke="#38bdf8" stroke-width="18" stroke-linecap="round" opacity="0.45"/>
+              <!-- Braç 2 simètric -->
+              <path d="M 576 96 A 256 256 0 0 1 320 352 A 160 160 0 0 1 160 192 A 96 96 0 0 1 256 96 A 64 64 0 0 1 320 160 A 32 32 0 0 1 288 192"
+                    fill="none" stroke="#a855f7" stroke-width="16" stroke-linecap="round" opacity="0.4"/>
+            </g>
+            ${goldenGuide}
+          </svg>
+        `;
+      }
+
+      if (key === 'parthenon') {
+        let cols = '';
+        for (let i = 0; i < 8; i++) {
+          const cx = 148 + i * 51;
+          cols += `<rect x="${cx}" y="172" width="24" height="145" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>`;
+        }
+        return `
+          <svg viewBox="0 0 680 425">
+            <rect width="680" height="425" fill="#bae6fd"/>
+            <rect x="0" y="340" width="680" height="85" fill="#cbd5e1"/>
+            <!-- Frontó triangular superior -->
+            <polygon points="132,146 340,84.5 548,146" fill="#f1f5f9" stroke="#64748b" stroke-width="2.5"/>
+            <rect x="138" y="146" width="404" height="26" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+            ${cols}
+            <!-- Graons base -->
+            <rect x="132" y="317" width="416" height="23.5" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+            ${goldenGuide}
+          </svg>
+        `;
+      }
+
+      if (key === 'wave') {
+        return `
+          <svg viewBox="0 0 680 425">
+            <rect width="680" height="425" fill="#fef3c7"/>
+            <circle cx="480" cy="110" r="38" fill="#fca5a5" opacity="0.7"/>
+            <g transform="translate(132, 84.5)">
+              <!-- Cos de la Gran Ona seguint exactament la corba -->
+              <path d="M -132 340 L -132 256 L 0 256 A 256 256 0 0 1 256 0 A 160 160 0 0 1 416 160 A 96 96 0 0 1 320 256 C 240 256 220 170 288 160 C 210 110 130 165 110 260 L 548 260 L 548 340 Z"
+                    fill="#1d4ed8" stroke="#1e3a8a" stroke-width="3"/>
+              <!-- Escuma blanca de la cresta -->
+              <path d="M 185 12 A 256 256 0 0 1 256 0 A 160 160 0 0 1 416 160 A 96 96 0 0 1 320 256"
+                    fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-dasharray="14,10"/>
+            </g>
+            ${goldenGuide}
+          </svg>
+        `;
+      }
+
+      if (key === 'eiffel') {
+        return `
+          <svg viewBox="0 0 680 425">
+            <defs>
+              <linearGradient id="parisSky" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#bae6fd"/>
+                <stop offset="100%" stop-color="#f0f9ff"/>
+              </linearGradient>
+            </defs>
+            <rect width="680" height="425" fill="url(#parisSky)"/>
+            <!-- Gespa dels Camps de Mart -->
+            <rect x="0" y="388" width="680" height="37" fill="#4ade80"/>
+            <rect x="215" y="388" width="250" height="37" fill="#e2e8f0"/>
+
+            <!-- TORRE EIFFEL (Alçada total de y=24 fins a y=388 -> 364px. Segon pis a y=249 -> 225px / 139px = 1,618!) -->
+            <g stroke="#334155" stroke-linejoin="round" stroke-linecap="round">
+              <!-- Antena i punta -->
+              <line x1="340" y1="24" x2="340" y2="56" stroke-width="3.5"/>
+              <rect x="333" y="56" width="14" height="10" fill="#64748b" stroke-width="2"/>
+
+              <!-- Tram superior (del cim al 2n pis, y=66 a y=249) -->
+              <path d="M 335 66 Q 332 160 318 249 L 362 249 Q 348 160 345 66 Z" fill="#94a3b8" stroke-width="2.5"/>
+              <!-- Gelosia interior tram superior -->
+              <line x1="333" y1="115" x2="347" y2="115" stroke-width="1.5"/>
+              <line x1="329" y1="160" x2="351" y2="160" stroke-width="1.5"/>
+              <line x1="324" y1="205" x2="356" y2="205" stroke-width="1.5"/>
+              <line x1="333" y1="115" x2="351" y2="160" stroke-width="1.2"/>
+              <line x1="347" y1="115" x2="329" y2="160" stroke-width="1.2"/>
+              <line x1="329" y1="160" x2="356" y2="205" stroke-width="1.2"/>
+              <line x1="351" y1="160" x2="324" y2="205" stroke-width="1.2"/>
+
+              <!-- Plataforma del 2n pis (Punt de la Secció Àuria y=249) -->
+              <rect x="311" y="244" width="58" height="10" rx="2" fill="#475569" stroke-width="2"/>
+
+              <!-- Tram mitjà (del 2n pis al 1r pis, y=254 a y=312) -->
+              <path d="M 316 254 L 292 312 L 320 312 L 332 254 Z" fill="#64748b" stroke-width="2.5"/>
+              <path d="M 364 254 L 388 312 L 360 312 L 348 254 Z" fill="#64748b" stroke-width="2.5"/>
+              <line x1="322" y1="282" x2="358" y2="282" stroke-width="2"/>
+
+              <!-- Plataforma del 1r pis (y=312) -->
+              <rect x="282" y="308" width="116" height="11" rx="2" fill="#475569" stroke-width="2"/>
+
+              <!-- Potes inferiors amb l'arc característic (del 1r pis a terra, y=319 a y=388) -->
+              <path d="M 288 319 Q 268 358 242 388 L 278 388 Q 302 344 340 344 Q 378 344 402 388 L 438 388 Q 412 358 392 319 Z"
+                    fill="#64748b" stroke-width="2.5"/>
+              <!-- Arc interior decoratiu -->
+              <path d="M 284 388 Q 306 350 340 350 Q 374 350 396 388" fill="none" stroke="#1e293b" stroke-width="2"/>
+            </g>
+
+            ${showOverlay ? `
+              <!-- Guia de la Secció Àuria al costat de la Torre Eiffel -->
+              <g transform="translate(465, 24)">
+                <rect x="0" y="0" width="185" height="364" rx="10" fill="rgba(255,255,255,0.92)" stroke="#fbbf24" stroke-width="2.5"/>
+                <text x="92.5" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="#b45309">✨ Secció Àuria (Φ)</text>
+
+                <!-- Tram superior b (y=36 fins a y=175 -> 139px) -->
+                <rect x="22" y="36" width="24" height="139" fill="#fde68a" stroke="#d97706" stroke-width="1.8"/>
+                <text x="34" y="108" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">b</text>
+                <text x="56" y="100" font-size="11" font-weight="700" fill="#475569">Part superior</text>
+                <text x="56" y="116" font-size="11" font-weight="800" fill="#92400e">124 m</text>
+
+                <!-- Línia de tall del 2n pis (y=175 -> 249 en coordenades globals) -->
+                <line x1="-130" y1="225" x2="175" y2="225" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="6,4"/>
+                <text x="92.5" y="218" text-anchor="middle" font-size="10.5" font-weight="800" fill="#dc2626">2n pis (Tall auri)</text>
+
+                <!-- Tram inferior a (y=225 fins a y=364 -> 225px) -->
+                <rect x="22" y="225" width="24" height="130" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.8"/>
+                <text x="34" y="290" text-anchor="middle" font-size="12" font-weight="800" fill="#166534">a</text>
+                <text x="56" y="275" font-size="11" font-weight="700" fill="#475569">Part inferior</text>
+                <text x="56" y="291" font-size="11" font-weight="800" fill="#166534">200 m</text>
+                <text x="56" y="315" font-size="11.5" font-weight="800" fill="#b45309">a ÷ b ≈ 1,618 ✨</text>
+              </g>
+            ` : ''}
+          </svg>
+        `;
+      }
+
+      if (key === 'ear') {
+        // Orella humana centrada i detallada (sense el perfil tallat del cap)
+        // Dibuixada dins d'un Rectangle d'Or vertical (216 x 350) centrat a (232, 37.5)
+        // perquè l'espiral de Fibonacci ressegueixi amb precisió tota l'hèlix superior,
+        // baixi pel lòbul i s'enrotlli directament cap a l'entrada del conducte auditiu.
+        return `
+          <svg viewBox="0 0 680 425">
+            <defs>
+              <radialGradient id="earBackdrop" cx="50%" cy="50%" r="70%">
+                <stop offset="0%" stop-color="#fffbeb"/>
+                <stop offset="100%" stop-color="#fef3c7"/>
+              </radialGradient>
+              <linearGradient id="earSkin" x1="15%" y1="10%" x2="85%" y2="90%">
+                <stop offset="0%" stop-color="#ffedd5"/>
+                <stop offset="55%" stop-color="#fed7aa"/>
+                <stop offset="100%" stop-color="#fdba74"/>
+              </linearGradient>
+              <linearGradient id="earShadow" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fb923c" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#9a3412" stop-opacity="0.22"/>
+              </linearGradient>
+            </defs>
+            <rect width="680" height="425" fill="url(#earBackdrop)"/>
+
+            <!-- ORELLA HUMANA CENTRADA DINS DEL RECTANGLE D'OR (216 x 350) A (232, 37.5) -->
+            <g transform="translate(232, 37.5)">
+              <!-- Ombra suau d'ambient darrere de l'orella -->
+              <ellipse cx="112" cy="178" rx="102" ry="168" fill="#d97706" opacity="0.1"/>
+
+              <!-- Silueta exterior de l'orella: coincideix amb el Rectangle d'Or (0..216, 0..350) -->
+              <path d="M 18 148
+                       C 8 72 48 0 112 0
+                       C 178 0 216 58 216 145
+                       C 216 226 178 298 134 334
+                       C 108 354 66 355 40 336
+                       C 14 316 4 282 14 250
+                       C 22 224 38 212 34 188"
+                    fill="url(#earSkin)" stroke="#9a3412" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- Plec exterior de l'hèlix (vora superior i dreta) -->
+              <path d="M 38 128
+                       C 36 66 68 24 114 24
+                       C 162 24 190 70 188 142
+                       C 186 202 162 254 128 286"
+                    fill="none" stroke="#9a3412" stroke-width="3.5" stroke-linecap="round"/>
+
+              <!-- Antihèlix (plec interior corbat) -->
+              <path d="M 70 84
+                       C 94 60 138 64 154 104
+                       C 168 140 156 204 124 238
+                       C 102 260 72 258 60 236"
+                    fill="none" stroke="#c2410c" stroke-width="3.2" stroke-linecap="round"/>
+              <!-- Branca superior de l'antihèlix -->
+              <path d="M 104 70 C 116 88 120 108 112 126"
+                    fill="none" stroke="#c2410c" stroke-width="2.6" stroke-linecap="round"/>
+
+              <!-- Conca interna i entrada del conducte auditiu (centrada a x=72, y=224 on acaba l'espiral) -->
+              <path d="M 46 184
+                       C 64 166 94 176 96 206
+                       C 98 234 78 256 54 248
+                       C 38 242 36 218 48 206"
+                    fill="url(#earShadow)" stroke="#9a3412" stroke-width="3" stroke-linecap="round"/>
+
+              <!-- Tragus (petita protuberància davant del conducte auditiu) -->
+              <path d="M 34 188 C 48 194 50 214 36 222"
+                    fill="url(#earSkin)" stroke="#9a3412" stroke-width="3.2" stroke-linecap="round"/>
+
+              <!-- Orifici del conducte auditiu -->
+              <ellipse cx="66" cy="218" rx="11" ry="15" fill="#7c2d12" opacity="0.78"/>
+            </g>
+
+            ${showOverlay ? `
+              <!-- GUIA MATEMÀTICA: RECTANGLE D'OR (216 x 350) I ESPIRAL DE FIBONACCI ENCAIXADA -->
+              <g transform="translate(232, 37.5)">
+                <!-- Rectangle exterior 216 x 350 (350 / 216 = 1,620) -->
+                <rect x="0" y="0" width="216" height="350" fill="rgba(251, 191, 36, 0.08)" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6,4"/>
+
+                <!-- Quadrat 1 (superior: 216 x 216, de y=0 a y=216) -->
+                <line x1="0" y1="216" x2="216" y2="216" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4,3"/>
+
+                <!-- Quadrat 2 (inferior dret: 134 x 134, de x=82..216, y=216..350) -->
+                <line x1="82" y1="216" x2="82" y2="350" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4,3"/>
+
+                <!-- Quadrat 3 (inferior esquerre: 82 x 82, de x=0..82, y=268..350) -->
+                <line x1="0" y1="268" x2="82" y2="268" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4,3"/>
+
+                <!-- Quadrat 4 (mitjà esquerre: 52 x 52, de x=0..52, y=216..268) -->
+                <line x1="52" y1="216" x2="52" y2="268" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4,3"/>
+
+                <!-- Quadrat 5 (petit: 30 x 30, de x=52..82, y=216..246) -->
+                <line x1="52" y1="246" x2="82" y2="246" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4,3"/>
+
+                <!-- Quadrat 6 (interior: 22 x 22, de x=60..82, y=246..268) -->
+                <line x1="60" y1="246" x2="60" y2="268" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="3,2"/>
+
+                <!-- ESPIRAL DE FIBONACCI CONTÍNUA QUE RESSEGUEIX DES DE DALT DE L'ORELLA FINS AL CONDUCTE AUDITIU -->
+                <path d="M 0 216
+                         A 216 216 0 0 1 216 0
+                         M 216 216
+                         A 134 134 0 0 1 82 350
+                         A 82 82 0 0 1 0 268
+                         A 52 52 0 0 1 52 216
+                         A 30 30 0 0 1 82 246
+                         A 22 22 0 0 1 60 268"
+                      fill="none" stroke="none"/>
+                <path d="M 0 216
+                         A 216 216 0 0 1 216 216"
+                      fill="none" stroke="none"/>
+                <!-- Traçat continu real de l'espiral per dalt (Quadrat 1 de x=0,y=216 fins a x=216,y=216 passant per dalt):
+                     Nota: un quart de cercle de (0,216) a (216,0) té centre a (216,216); seguit del quadrat dret o per dalt -->
+                <path d="M 0 216
+                         A 216 216 0 0 1 216 0
+                         M 0 216
+                         A 216 216 0 0 1 216 216"
+                      fill="none" stroke="none"/>
+                <!-- Espiral 100% contínua (Quadrat superior 216x216 amb centre a (0,216) -> de (0,0) a (216,216), baixant pel lòbul (82,350) i enrotllant al conducte auditiu) -->
+                <path d="M 0 0
+                         A 216 216 0 0 1 216 216
+                         A 134 134 0 0 1 82 350
+                         A 82 82 0 0 1 0 268
+                         A 52 52 0 0 1 52 216
+                         A 30 30 0 0 1 82 246
+                         A 22 22 0 0 1 60 268"
+                      fill="none" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/>
+              </g>
+            ` : ''}
+          </svg>
+        `;
+      }
+
+      // key === 'hand': Mà humana oberta i natural amb la proporció dels 4 ossos seguits (2, 3, 5, 8)
+      return `
+        <svg viewBox="0 0 680 425">
+          <rect width="680" height="425" fill="#f0fdf4"/>
+
+          <text x="340" y="30" text-anchor="middle" font-size="15.5" font-weight="800" fill="#166534">
+            ✋ Mira la teva mà oberta: els 4 ossos del dit índex segueixen Fibonacci!
+          </text>
+
+          <!-- SILUETA CLARA I NATURAL D'UNA MÀ HUMANA OBERTA (PALMELL MIRANT ENDAVANT) -->
+          <g transform="translate(150, 48)">
+            <!-- Contorn sencer de la mà amb els 5 dits ben dibuixats -->
+            <path d="M 105 365
+                     L 102 288
+                     C 72 268 42 232 22 204
+                     C 12 190 24 174 39 182
+                     C 56 191 74 212 88 225
+                     L 86 78
+                     C 86 60 112 60 112 78
+                     L 115 182
+                     L 124 44
+                     C 124 26 152 26 152 44
+                     L 152 178
+                     L 164 56
+                     C 164 38 190 38 190 56
+                     L 186 186
+                     L 202 92
+                     C 202 76 226 76 226 92
+                     L 215 232
+                     C 212 265 196 286 185 302
+                     L 185 365 Z"
+                  fill="#fed7aa" stroke="#c2410c" stroke-width="3" stroke-linejoin="round"/>
+
+            <!-- Línies suaus de les articulacions a la pell dels altres dits -->
+            <line x1="130" y1="88" x2="146" y2="88" stroke="#ea580c" stroke-width="1.5" opacity="0.6"/>
+            <line x1="129" y1="132" x2="147" y2="132" stroke="#ea580c" stroke-width="1.5" opacity="0.6"/>
+            <line x1="169" y1="98" x2="185" y2="98" stroke="#ea580c" stroke-width="1.5" opacity="0.6"/>
+            <line x1="168" y1="140" x2="184" y2="140" stroke="#ea580c" stroke-width="1.5" opacity="0.6"/>
+            <line x1="206" y1="128" x2="220" y2="128" stroke="#ea580c" stroke-width="1.5" opacity="0.6"/>
+            <line x1="204" y1="164" x2="219" y2="164" stroke="#ea580c" stroke-width="1.5" opacity="0.6"/>
+            <!-- Línia del palmell -->
+            <path d="M 118 228 Q 155 215 195 235" fill="none" stroke="#ea580c" stroke-width="1.8" opacity="0.45" stroke-linecap="round"/>
+
+            <!-- ELS 4 OSSOS DEL DIT ÍNDEX DIBUIXATS AMB LONGITUDS PROPORCIONALS (2, 3, 5, 8) -->
+            <!-- Total = 18 unitats * 12.5 px = 225 px (de y=68 fins a y=293) -->
+            <!-- 4. 3a Falange (punta): 2 unitats -> 25 px (y=68 a y=93) -->
+            <line x1="99" y1="68" x2="99" y2="93" stroke="#dc2626" stroke-width="9" stroke-linecap="round"/>
+            <line x1="99" y1="68" x2="99" y2="93" stroke="#fee2e2" stroke-width="3" stroke-linecap="round"/>
+
+            <!-- 3. 2a Falange (mig): 3 unitats -> 37.5 px (y=93 a y=130.5) -->
+            <line x1="99" y1="93" x2="99" y2="130.5" stroke="#d97706" stroke-width="9.5" stroke-linecap="round"/>
+            <line x1="99" y1="93" x2="99" y2="130.5" stroke="#fef3c7" stroke-width="3" stroke-linecap="round"/>
+
+            <!-- 2. 1a Falange (base dit): 5 unitats -> 62.5 px (y=130.5 a y=193) -->
+            <line x1="99" y1="130.5" x2="99" y2="193" stroke="#16a34a" stroke-width="10" stroke-linecap="round"/>
+            <line x1="99" y1="130.5" x2="99" y2="193" stroke="#dcfce7" stroke-width="3.2" stroke-linecap="round"/>
+
+            <!-- 1. Metacarpià (dins del palmell): 8 unitats -> 100 px (y=193 a y=293) -->
+            <line x1="99" y1="193" x2="112" y2="293" stroke="#2563eb" stroke-width="11" stroke-linecap="round"/>
+            <line x1="99" y1="193" x2="112" y2="293" stroke="#dbeafe" stroke-width="3.5" stroke-linecap="round"/>
+
+            <!-- Articulacions (artells) -->
+            <circle cx="99" cy="93" r="5" fill="white" stroke="#1e293b" stroke-width="2"/>
+            <circle cx="99" cy="130.5" r="5.5" fill="white" stroke="#1e293b" stroke-width="2"/>
+            <circle cx="99" cy="193" r="6" fill="white" stroke="#1e293b" stroke-width="2"/>
+            <circle cx="112" cy="293" r="6" fill="white" stroke="#1e293b" stroke-width="2"/>
+
+            <!-- ETIQUETES A L'ESQUERRA DE LA MÀ AMB LES MESURES -->
+            <!-- Punta = 2 -->
+            <rect x="-128" y="62" width="185" height="32" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+            <text x="-35" y="82" text-anchor="middle" font-size="12" font-weight="800" fill="#991b1b">Punta del dit = 2</text>
+            <line x1="57" y1="78" x2="90" y2="80" stroke="#dc2626" stroke-width="2"/>
+
+            <!-- Falange mig = 3 -->
+            <rect x="-128" y="102" width="185" height="32" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+            <text x="-35" y="122" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">Falange del mig = 3</text>
+            <line x1="57" y1="118" x2="90" y2="112" stroke="#d97706" stroke-width="2"/>
+
+            <!-- Falange base = 5 -->
+            <rect x="-128" y="144" width="185" height="32" rx="7" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+            <text x="-35" y="164" text-anchor="middle" font-size="12" font-weight="800" fill="#166534">Base del dit = 5</text>
+            <line x1="57" y1="160" x2="90" y2="160" stroke="#16a34a" stroke-width="2"/>
+
+            <!-- Palmell = 8 -->
+            <rect x="-128" y="232" width="185" height="36" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="-35" y="254" text-anchor="middle" font-size="12" font-weight="800" fill="#1e40af">Os del palmell = 8</text>
+            <line x1="57" y1="250" x2="98" y2="245" stroke="#2563eb" stroke-width="2"/>
+          </g>
+
+          ${showOverlay ? `
+            <!-- GUIA MATEMÀTICA DE PROPORCIÓ I SECCIÓ ÀURIA AL COSTAT DRET -->
+            <g transform="translate(415, 62)">
+              <rect x="0" y="0" width="235" height="315" rx="12" fill="#ffffff" stroke="#fbbf24" stroke-width="2.5"/>
+              <text x="117.5" y="24" text-anchor="middle" font-size="13" font-weight="800" fill="#b45309">
+                ✨ Proporció Àuria (1,618)
+              </text>
+
+              <!-- Barra comparativa vertical dividida en 2, 3, 5, 8 -->
+              <rect x="24" y="42" width="26" height="28" fill="#fecaca" stroke="#dc2626" stroke-width="1.8"/>
+              <text x="37" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="#991b1b">2</text>
+
+              <rect x="24" y="70" width="26" height="42" fill="#fde68a" stroke="#d97706" stroke-width="1.8"/>
+              <text x="37" y="95" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">3</text>
+
+              <rect x="24" y="112" width="26" height="70" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.8"/>
+              <text x="37" y="151" text-anchor="middle" font-size="12" font-weight="800" fill="#166534">5</text>
+
+              <rect x="24" y="182" width="26" height="112" fill="#bfdbfe" stroke="#2563eb" stroke-width="1.8"/>
+              <text x="37" y="242" text-anchor="middle" font-size="12" font-weight="800" fill="#1e40af">8</text>
+
+              <!-- Divisions àuries explicades de manera visual -->
+              <text x="64" y="72" font-size="12" font-weight="800" fill="#334155">3 ÷ 2 = 1,50</text>
+              <line x1="64" y1="80" x2="215" y2="80" stroke="#e2e8f0" stroke-width="1.5"/>
+
+              <text x="64" y="125" font-size="12" font-weight="800" fill="#334155">5 ÷ 3 = 1,66</text>
+              <line x1="64" y1="133" x2="215" y2="133" stroke="#e2e8f0" stroke-width="1.5"/>
+
+              <text x="64" y="195" font-size="12.5" font-weight="800" fill="#b45309">8 ÷ 5 = 1,60 ✨</text>
+              <text x="64" y="216" font-size="11" font-weight="600" fill="#475569">Cada os és ~1,6 vegades</text>
+              <text x="64" y="231" font-size="11" font-weight="600" fill="#475569">més llarg que l'anterior!</text>
+
+              <rect x="62" y="252" width="156" height="42" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="140" y="270" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">Gràcies a això podem</text>
+              <text x="140" y="285" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">tancar el puny perfecte!</text>
+            </g>
+          ` : ''}
+        </svg>
+      `;
+    }
+
+    function renderGallery() {
+      const item = GALLERY_DATA[galleryState.currentKey];
+      viewerStage.innerHTML = getExactGallerySvg(galleryState.currentKey, galleryState.showOverlay);
+      viewerDesc.innerHTML = item.desc;
+
+      galToggleOverlay.classList.toggle('active-orange', galleryState.showOverlay);
+      galToggleOverlay.setAttribute('aria-pressed', galleryState.showOverlay);
+    }
+
+    galButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        galButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        galleryState.currentKey = btn.dataset.item;
+        playTone(520, 0.05);
+        renderGallery();
+      });
+    });
+
+    galToggleOverlay.addEventListener('click', () => {
+      galleryState.showOverlay = !galleryState.showOverlay;
+      playTone(580, 0.05);
+      renderGallery();
+    });
+
+    // ==========================================
+    // LÒGICA DEL SIMULADOR DE L'ANGLE D'OR (137,5°)
+    // ==========================================
+    const goldenAngleSvg = document.getElementById('golden-angle-svg');
+    const btnAddLeaf = document.getElementById('btn-add-leaf');
+    const btnResetLeaf = document.getElementById('btn-reset-leaf');
+    let leafCount = 3;
+
+    function renderGoldenAngle() {
+      const cx = 92;
+      const cy = 95;
+      const r = 64;
+      // Arc per al tros petit (137.5°): des de -90° (dalt) fins a +47.5°
+      const startRad = -Math.PI / 2;
+      const endRad = startRad + (137.5 * Math.PI) / 180;
+      const x1 = cx + r * Math.cos(startRad);
+      const y1 = cy + r * Math.sin(startRad);
+      const x2 = cx + r * Math.cos(endRad);
+      const y2 = cy + r * Math.sin(endRad);
+
+      // Roda dreta: planta vista des de dalt amb fulles girades 137,5° cada vegada
+      const px = 252;
+      const py = 95;
+      let leavesHtml = '';
+      for (let i = 0; i < leafCount; i++) {
+        const angleDeg = i * 137.5;
+        const scale = Math.max(0.45, 1 - (leafCount - 1 - i) * 0.045);
+        const fill = i === leafCount - 1 ? '#22c55e' : '#86efac';
+        leavesHtml += `
+          <g transform="translate(${px}, ${py}) rotate(${angleDeg}) scale(${scale})">
+            <path d="M 0 0 C -12 -22 -12 -48 0 -64 C 12 -48 12 -22 0 0 Z" fill="${fill}" stroke="#15803d" stroke-width="1.6"/>
+            <text x="0" y="-42" text-anchor="middle" font-size="9.5" font-weight="800" fill="#14532d">${i + 1}</text>
+          </g>
+        `;
+      }
+
+      goldenAngleSvg.innerHTML = `
+        <!-- Esquema esquerre: el cercle de 360° tallat -->
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <path d="M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z"
+              fill="#86efac" stroke="#15803d" stroke-width="2.2"/>
+        <text x="${cx + 26}" y="${cy - 10}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#14532d">137,5°</text>
+        <text x="${cx - 20}" y="${cy + 20}" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">222,5°</text>
+        <text x="${cx}" y="178" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">Cercle (360°)</text>
+
+        <!-- Esquema dret: la planta creixent sense tapar-se -->
+        <circle cx="${px}" cy="${py}" r="66" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5" stroke-dasharray="4,3"/>
+        ${leavesHtml}
+        <circle cx="${px}" cy="${py}" r="4.5" fill="#14532d"/>
+        <text x="${px}" y="178" text-anchor="middle" font-size="10.5" font-weight="700" fill="#166534">Fulles creades: ${leafCount}</text>
+      `;
+    }
+
+    btnAddLeaf.addEventListener('click', () => {
+      if (leafCount < 14) {
+        leafCount++;
+        playTone(460 + leafCount * 25, 0.05);
+        renderGoldenAngle();
+      }
+    });
+
+    btnResetLeaf.addEventListener('click', () => {
+      leafCount = 1;
+      playTone(300, 0.05);
+      renderGoldenAngle();
+    });
+
+    renderPhiComparison();
+    renderGoldenCut();
+    renderGoldenAngle();
+    renderGallery();
+  </script>
+</body>
+</html>
